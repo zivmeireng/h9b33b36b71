@@ -154,7 +154,8 @@
   <div id="login" class="login" style="display:none">
     <h1>הוצאות הבית</h1><div class="sub" id="lsub">כניסה עם המייל שלך</div>
     <form id="lform"><input id="email" type="email" autocomplete="email" placeholder="כתובת מייל" dir="ltr"><button>שליחת קישור כניסה</button></form>
-    <form id="cform" style="display:none"><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="הקוד מהמייל" dir="ltr" style="display:none"><button style="display:none">כניסה</button>
+    <form id="cform" style="display:none"><button type="button" id="cpaste">📋 הדבקת הקישור מהמייל</button>
+      <input id="code" autocomplete="off" placeholder="או להדביק כאן את הקישור" dir="ltr"><button>כניסה</button>
       <button type="button" class="alt" id="cback">מייל אחר</button></form>
     <div class="err" id="lerr"></div>
   </div>
@@ -341,6 +342,31 @@ function load(json, fromCache) {
   return true;
 }
 const screen = id => ['login', 'onboard', 'loading', 'app'].forEach(x => $(x).style.display = x === id ? '' : 'none') || ($('tabs').style.display = $('scanbtn').style.display = $('galbtn').style.display = id === 'app' ? '' : 'none');
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// כניסה מתוך האפליקציה: קישור שהועתק מהמייל (token), כתובת אחרי כניסה (access_token) או קוד ספרות
+async function signInFrom(raw) {
+  const t = (raw || '').trim(); if (!t) return 'צריך להדביק את הקישור מהמייל';
+  $('lerr').textContent = 'מתחבר…';
+  try {
+    if (/access_token=/.test(t)) {
+      const h = new URLSearchParams(t.slice(t.indexOf('#') + 1).replace(/^.*?\?/, ''));
+      const { error } = await SB.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') });
+      return error ? 'הקישור לא תקין – שולחים מייל חדש' : '';
+    }
+    if (/token=/.test(t)) {
+      const u = new URL(t.replace(/&amp;/g, '&')); const token_hash = u.searchParams.get('token');
+      const tp = u.searchParams.get('type') || 'magiclink';
+      let r = await SB.auth.verifyOtp({ token_hash, type: tp === 'signup' ? 'signup' : 'magiclink' });
+      if (r.error) r = await SB.auth.verifyOtp({ token_hash, type: 'email' });
+      return r.error ? 'הקישור כבר נוצל או שפג תוקפו – שולחים מייל חדש (ולא לוחצים עליו, רק מעתיקים)' : '';
+    }
+    if (/^\d{6,10}$/.test(t)) {
+      const { error } = await SB.auth.verifyOtp({ email: pendingEmail, token: t, type: 'email' });
+      return error ? 'קוד שגוי או שפג תוקפו' : '';
+    }
+  } catch (e) { return 'הקישור לא תקין'; }
+  return 'זה לא נראה כמו הקישור מהמייל';
+}
 function showLogin(msg) { screen('login'); $('lerr').textContent = msg || ''; }
 
 async function boot() {
@@ -367,13 +393,21 @@ $('lform').onsubmit = async e => {
   $('lerr').textContent = 'שולח…';
   const { error } = await SB.auth.signInWithOtp({ email: pendingEmail, options: { emailRedirectTo: location.origin + location.pathname } });
   if (error) { $('lerr').textContent = error.message; return; }
-  $('lerr').textContent = ''; $('lsub').textContent = 'שלחנו קישור ל-' + pendingEmail + ' – פותחים את המייל בטלפון הזה ולוחצים על הקישור'; $('lform').style.display = 'none'; $('cform').style.display = '';
+  $('lerr').textContent = ''; $('lsub').innerHTML = 'שלחנו מייל ל-' + esc(pendingEmail) + '.<br>' + (STANDALONE
+    ? '<b>במייל: לחיצה ארוכה על Sign in ← "העתקת קישור"</b>, ואז חוזרים לכאן ולוחצים "הדבקת הקישור". (לחיצה רגילה תפתח את הדפדפן ולא את האפליקציה.)'
+    : 'לוחצים על הקישור במייל – או מעתיקים אותו ומדביקים כאן.'); $('lform').style.display = 'none'; $('cform').style.display = '';
 };
 $('cform').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await SB.auth.verifyOtp({ email: pendingEmail, token: $('code').value.trim(), type: 'email' });
-  if (error) { $('lerr').textContent = 'קוד שגוי או שפג תוקפו'; return; }
+  const error = await signInFrom($('code').value);
+  if (error) { $('lerr').textContent = error; return; }
   screen('loading'); boot();
+};
+$('cpaste').onclick = async () => {
+  let t = '';
+  try { t = await navigator.clipboard.readText(); } catch (e) {}
+  if (!t) { $('code').focus(); $('lerr').textContent = 'לא הצלחנו לקרוא – אפשר להדביק ידנית בשדה'; return; }
+  $('code').value = t; $('cform').requestSubmit();
 };
 $('cback').onclick = () => { $('cform').style.display = 'none'; $('lform').style.display = ''; $('lsub').textContent = 'כניסה עם המייל שלך'; };
 
