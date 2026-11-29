@@ -182,6 +182,7 @@
     <!-- סקירה -->
     <section class="view on" id="v-home">
       <a class="banner" id="revbanner" style="display:none"></a>
+      <div class="banner" id="installbanner" style="display:none">📲 כדי שזה יהיה אפליקציה: כפתור השיתוף ← "הוספה למסך הבית". האפליקציה תיפתח כבר מחוברת.</div>
       <button class="stmtq" id="stmtbtn2">📄 העלאת דף פירוט מכרטיס אשראי</button>
       <div class="card hero">
         <div class="label">סה״כ הוצאות בחודש</div>
@@ -248,7 +249,7 @@
       </div>
       <div class="card" id="guide-ios"><h2>הגדרה באייפון</h2>
         <ol class="steps">
-          <li><b>אפליקציה במסך הבית:</b> פותחים את הדף הזה ב-Safari ← כפתור השיתוף (ריבוע עם חץ) ← "הוספה למסך הבית".</li>
+          <li><b>אפליקציה במסך הבית:</b> אחרי שנכנסתם כאן ב-Safari ← כפתור השיתוף (ריבוע עם חץ) ← "הוספה למסך הבית". האפליקציה תיפתח כבר מחוברת ותישאר מחוברת.</li>
           <li><b>קבלות מ-SMS:</b> "חיבור טלפון" למעלה ← מעתיקים את המפתח ← מתקינים את הקיצור <span class="shortcutlink">(יתווסף בקרוב)</span> ומדביקים כשהוא שואל.</li>
           <li><b>אוטומציה:</b> קיצורים ← אוטומציה ← + ← "הודעה" ← בלי תנאי (או "מכילה" http) ← "הפעלה מיידית" ← פעולה: הפעלת הקיצור "קבלות" עם "קלט הקיצור" ← לכבות "הודעה בעת הפעלה".</li>
           <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה" (או 🖼️ מהגלריה).</li>
@@ -367,12 +368,34 @@ async function signInFrom(raw) {
   } catch (e) { return 'הקישור לא תקין'; }
   return 'זה לא נראה כמו הקישור מהמייל';
 }
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// בספארי (לא מהמסך הבית): שומרים כרטיס כניסה חד-פעמי, שאייפון מעתיק לאפליקציה ברגע ההוספה למסך הבית
+let hoAt = 0;
+async function saveHandoff() {
+  if (!IOS || STANDALONE || Date.now() - hoAt < 20 * 60 * 1000) return;
+  hoAt = Date.now();
+  try {
+    const { data } = await SB.functions.invoke('handoff');
+    if (data && data.t) document.cookie = 'hh_ho=' + encodeURIComponent(data.t) + '; max-age=3300; path=/; secure; samesite=strict';
+  } catch (e) {}
+  if ($('installbanner')) $('installbanner').style.display = '';
+}
 function showLogin(msg) { screen('login'); $('lerr').textContent = msg || ''; }
 
 async function boot() {
   const { data: { session } } = await SB.auth.getSession();
-  if (!session) { LSset('hh_data', null); return showLogin(); }
+  if (!session) {
+    // אפליקציה שנוספה למסך הבית באייפון: נכנסת לבד עם כרטיס הכניסה שהשאיר ספארי
+    const ho = (document.cookie.match(/(?:^|; )hh_ho=([^;]+)/) || [])[1];
+    if (ho) {
+      document.cookie = 'hh_ho=; max-age=0; path=/';
+      const r = await SB.auth.verifyOtp({ token_hash: decodeURIComponent(ho), type: 'magiclink' });
+      if (!r.error) return boot();
+    }
+    LSset('hh_data', null); return showLogin();
+  }
   $('femail').textContent = session.user.email || '';
+  saveHandoff();
   const cached = LS('hh_data');
   if (cached && !started) load(cached, true);
   const me = await SB.rpc('hh_me');
