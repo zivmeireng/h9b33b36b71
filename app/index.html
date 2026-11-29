@@ -124,7 +124,27 @@
 .stmt{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stmt .sub{font-size:13px;opacity:.7}
 .stmt button{border:1px solid var(--c1);background:transparent;color:var(--c1);border-radius:10px;padding:8px 12px;font:inherit;white-space:nowrap}
-.toast{position:fixed;right:16px;left:16px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:31;background:#222;color:#fff;padding:12px 14px;border-radius:12px;text-align:center;display:none}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-14px);opacity:0;pointer-events:none;z-index:60;background:#fff;color:#1d2433;padding:10px 18px;border-radius:999px;box-shadow:0 6px 24px rgba(20,30,60,.18);font-size:14px;text-align:center;max-width:calc(100% - 32px);transition:opacity .22s,transform .22s}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast.err{background:#fdecec;color:#b42318}
+.toast.ask{border-radius:16px;padding:12px 16px}
+.revitem{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.revitem:last-child{border-bottom:0}
+.revitem .why{color:#b26b00;font-size:12px;margin-top:2px}
+.revitem .acts{display:flex;gap:12px;margin-top:4px;font-size:13px}
+.banner{display:block;background:#fff4e0;color:#8a5300;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px}
+.sheet h3{margin:0 0 10px;font-size:17px}
+.sheet label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+.sheet input,.sheet select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;background:#fafbfd}
+.sheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet .btns{display:flex;gap:8px;margin-top:14px}
+.sheet .btns button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
+.b-save{background:var(--brand);color:#fff}.b-del{background:#fdecec;color:var(--bad)}.b-cancel{background:var(--brand-soft);color:var(--brand)}
+.chg{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.chg:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -158,6 +178,7 @@
 
     <!-- סקירה -->
     <section class="view on" id="v-home">
+      <a class="banner" id="revbanner" style="display:none"></a>
       <div class="card hero">
         <div class="label">סה״כ הוצאות בחודש</div>
         <div class="big" id="mtotal"></div>
@@ -183,7 +204,9 @@
 
     <!-- רכישות -->
     <section class="view" id="v-list">
+      <div class="card" id="revcard" style="display:none"><h2>לבדיקה <small>קבלות שלא הצלחנו לקרוא עד הסוף</small></h2><div id="revlist"></div></div>
       <div class="card"><h2><span id="list-title">רכישות החודש</span><small>לחיצה פותחת פירוט</small></h2><div id="plist"></div></div>
+      <div class="card" id="chgcard" style="display:none"><h2>חיובי אשראי <small>מהודעות SMS ודפי פירוט · לא נכללים בסכום, כדי לא לספור פעמיים</small></h2><div id="chglist"></div></div>
       <div class="card stmt"><div><b>דף פירוט מכרטיס אשראי</b><div class="sub">פעם בחודש: מורידים מאפליקציית האשראי (PDF / אקסל) ומעלים – כדי לתפוס גם קניות בלי קבלה</div></div><button id="stmtbtn">📄 העלאה</button></div>
     </section>
 
@@ -219,6 +242,23 @@
         <button id="fconnect">חיבור טלפון</button>
         <div id="ftoken"></div>
       </div>
+      <div class="card" id="guide-ios"><h2>הגדרה באייפון</h2>
+        <ol class="steps">
+          <li><b>אפליקציה במסך הבית:</b> פותחים את הדף הזה ב-Safari ← כפתור השיתוף (ריבוע עם חץ) ← "הוספה למסך הבית".</li>
+          <li><b>קבלות מ-SMS:</b> "חיבור טלפון" למעלה ← מעתיקים את המפתח ← מתקינים את הקיצור <span class="shortcutlink">(יתווסף בקרוב)</span> ומדביקים כשהוא שואל.</li>
+          <li><b>אוטומציה:</b> קיצורים ← אוטומציה ← + ← "הודעה" ← בלי תנאי (או "מכילה" http) ← "הפעלה מיידית" ← פעולה: הפעלת הקיצור "קבלות" עם "קלט הקיצור" ← לכבות "הודעה בעת הפעלה".</li>
+          <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה" (או 🖼️ מהגלריה).</li>
+          <li><b>פעם בחודש:</b> מורידים את דף הפירוט מאפליקציית האשראי ומעלים ב"רכישות".</li>
+        </ol>
+      </div>
+      <div class="card" id="guide-android" style="display:none"><h2>הגדרה באנדרואיד</h2>
+        <ol class="steps">
+          <li><b>אפליקציה במסך הבית:</b> פותחים את הדף הזה ב-Chrome ← תפריט ⋮ ← "התקנת האפליקציה" / "הוספה למסך הבית".</li>
+          <li><b>קבלות מ-SMS ומהתראות האשראי:</b> אפליקציית אנדרואיד קטנה שמבקשת הרשאה אחת ואז עובדת לבד – בהכנה. בינתיים הקבלות מהמייל ומהסריקה נקלטות כרגיל.</li>
+          <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה" (או 🖼️ מהגלריה).</li>
+          <li><b>פעם בחודש:</b> מורידים את דף הפירוט מאפליקציית האשראי ומעלים ב"רכישות".</li>
+        </ol>
+      </div>
       <div class="card"><h2>חשבון</h2><div class="sub" id="femail"></div><button class="sec" id="logout2">יציאה</button></div>
     </section>
 
@@ -226,6 +266,13 @@
   </div>
 </div>
 
+<div class="modal" id="edmodal"><div class="sheet">
+  <h3>עריכת רכישה</h3>
+  <label>בית עסק</label><input id="ed-m">
+  <div class="row2"><div><label>סכום (₪)</label><input id="ed-t" type="number" step="0.01" inputmode="decimal"></div><div><label>תאריך</label><input id="ed-d" type="date"></div></div>
+  <div class="row2"><div><label>קטגוריה</label><select id="ed-c"></select></div><div><label>של מי</label><select id="ed-o"></select></div></div>
+  <div class="btns"><button class="b-save" id="ed-save">שמירה</button><button class="b-del" id="ed-del">מחיקה</button><button class="b-cancel" id="ed-x">ביטול</button></div>
+</div></div>
 <button class="fab" id="scanbtn" style="display:none">📷 סריקת קבלה</button>
 <input type="file" id="scanfile" accept="image/*" capture="environment" multiple style="display:none">
 <button class="fab2" id="galbtn" style="display:none" title="קבלה מהגלריה">🖼️</button>
@@ -307,6 +354,7 @@ async function boot() {
   const r = await SB.rpc('hh_data');
   if (r.error) { if (!started) $('loading').innerHTML = '<div>שגיאה בטעינה</div><div class="sub">' + esc(r.error.message) + '</div>'; return; }
   LSset('hh_data', JSON.stringify(r.data)); load(r.data, false);
+  loadReview();
 }
 
 // כניסה: קוד חד-פעמי במייל (או לחיצה על הקישור שבמייל)
@@ -446,6 +494,10 @@ function render() {
   const all = D.purchases.filter(p => p.month === M).sort((a, b) => b.date.localeCompare(a.date));
   $('plist').innerHTML = all.length ? all.map(purchaseRow).join('') : '<div class="empty">אין רכישות בחודש הזה</div>';
   document.querySelectorAll('#plist .top').forEach(t => t.onclick = () => t.parentElement.classList.toggle('open'));
+  // חיובי אשראי (SMS / דפי פירוט) – מוצגים בנפרד ולא נספרים בסכום
+  const ch = (D.charges || []).filter(c => String(c.date).slice(0, 7) === M && (!owner || c.owner === owner)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  $('chgcard').style.display = ch.length ? '' : 'none';
+  $('chglist').innerHTML = ch.map(c => '<div class="chg"><div>' + esc(c.merchant) + '<div class="meta">' + fmtDate(String(c.date)) + (c.issuer ? ' · ' + esc(c.issuer) : '') + '</div></div><div>' + ils2(Number(c.amount) || 0) + '</div></div>').join('');
 }
 
 function row(name, val, tot, color, kind) {
@@ -460,7 +512,8 @@ function purchaseRow(p) {
   const itemsHtml = its.length ? its.map(i =>
     '<div class="it"><div>' + esc(i.name) + ' <span class="q">' + (i.unit === 'ק״ג' ? i.qty + ' ק״ג' : '×' + i.qty) + '</span></div><div>' + ils2(i.price) + '</div></div>').join('')
     : '<div class="it"><div class="q">אין פירוט מוצרים לרכישה הזו</div></div>';
-  const link = p.link && /^https?:/.test(p.link) ? '<div class="it"><a href="' + esc(p.link) + '" target="_blank">למקור ←</a></div>' : '';
+  const link = '<div class="it">' + (p.link && /^https?:/.test(p.link) ? '<a href="' + esc(p.link) + '" target="_blank">למקור ←</a>' : '<span></span>') +
+    '<a href="#" class="edit" data-id="' + esc(p.id) + '">✏️ עריכה</a></div>';
   return '<div class="p"><div class="top"><div><div class="m">' + esc(p.merchant) +
     (p.category === DON ? '<span class="tag">תרומה</span>' : '') + (p.review ? '<span class="tag warn">לבדיקה</span>' : '') + (p.refund === 'other' ? '<span class="tag warn">החזר – לא מקוזז' + (p.refundOf ? ' (קנייה מ־' + fmtDate(p.refundOf) + ')' : '') + '</span>' : '') +
     '</div><div class="meta">' + fmtDate(p.date) + ' · ' + esc(p.category) + (its.length ? ' · ' + its.length + ' מוצרים' : '') + '</div></div>' +
@@ -538,20 +591,21 @@ function renderDonations() {
     : '<div class="empty">עדיין לא נמצאו קבלות תרומה</div>';
   $('dlist').innerHTML = ds.length ? ds.map(d =>
     '<div class="don"><div>' + esc(d.org) + '<div class="sub">' + fmtDate(d.date) + (d.reported === 'כן' ? ' · דווח לרשות המסים' : '') + '</div></div>' +
-    '<div style="text-align:left"><b>' + ils2(d.total) + '</b>' + (d.file ? '<div><a href="' + esc(d.file) + '" target="_blank">קבלה</a></div>' : '') + '</div></div>').join('')
+    '<div style="text-align:left"><b>' + ils2(d.total) + '</b>' + (d.file ? '<div><a href="' + (/^https?:/.test(d.file) ? esc(d.file) : '#') + '" ' + (/^https?:/.test(d.file) ? 'target="_blank"' : 'class="sfile" data-p="' + esc(d.file) + '"') + '>קבלה</a></div>' : '') + '</div></div>').join('')
     : '<div class="empty">—</div>';
 }
 
 // סריקת קבלה (מצלמה / גלריה) והעלאת דף פירוט → התור של המשפחה (העיבוד קורה בשרת, בערך דקה)
-function toast(t, ms) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); if (ms) toast.t = setTimeout(() => el.style.display = 'none', ms); }
-function shrink(file, max = 1600) {
+// התראה צפה למעלה, נעלמת לבד (2.5 שניות כברירת מחדל)
+function toast(t, ms = 2500, err) { const el = $('toast'); el.onclick = null; el.className = 'toast on' + (err ? ' err' : ''); el.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); }
+function shrink(file, max = 2400) {
   return new Promise((ok, bad) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
       const k = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.82).split(',')[1] });
+      ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
     };
     img.onerror = () => bad(new Error('לא הצלחתי לקרוא את התמונה'));
     img.src = url;
@@ -568,17 +622,35 @@ async function sheetText(f) {
 async function queue(body) {
   const { data, error } = await SB.functions.invoke('scan', { body });
   if (error || !data?.ok) throw new Error(error?.message || data?.error || 'שגיאה');
-  if (!data.duplicate) setTimeout(() => boot(), 75000);
   return data;
+}
+// מחכה שהעיבוד ברקע יסתיים (עד 3 דקות) ומודיע פעם אחת
+async function watch(id, stmt) {
+  for (let i = 0; i < 36; i++) {
+    await new Promise(r => setTimeout(r, i < 6 ? 4000 : 6000));
+    const { data } = await SB.rpc('hh_inbox_status', { p_id: id });
+    const st = data && data.status;
+    if (!st || st === 'new' || st === 'processing') continue;
+    const r = data.result || {};
+    if (st === 'done' && r.duplicate) toast('הקבלה הזו כבר קיימת במערכת');
+    else if (st === 'done') toast(stmt ? '✓ נוספו ' + (r.charges || 0) + ' חיובים' : '✓ הקבלה נוספה למערכת' + (r.merchant ? ': ' + r.merchant : '') + (r.total ? ' · ' + ils2(r.total) : ''));
+    else if (st === 'review') toast((stmt ? 'דף הפירוט' : 'הקבלה') + ' נשמר לבדיקה – לא הצלחנו לקרוא עד הסוף', 3500);
+    else if (st === 'skipped') toast('זה לא נראה כמו קבלה – לא נוסף', 3500);
+    else toast('הניתוח נכשל – נסו לסרוק שוב', 4000, true);
+    boot(); return;
+  }
+  boot();
 }
 async function sendImages(fileList) {
   const files = [...fileList].slice(0, 4); if (!files.length) return;
+  // הכול ברקע: התראה כשהסריקה נשלחה, ועוד אחת כשהקבלה נוספה
   try {
-    toast('מכין את התמונה…');
     const images = await Promise.all(files.map(f => shrink(f)));
-    toast('שולח…'); const d = await queue({ images });
-    toast(d.duplicate ? 'הקבלה הזו כבר נשלחה ✓' : '✓ הקבלה התקבלה, תופיע כאן בעוד כדקה', 4000);
-  } catch (err) { toast('השליחה נכשלה: ' + err.message, 6000); }
+    const d = await queue({ images });
+    if (d.duplicate) { toast('הקבלה הזו כבר נשלחה'); return; }
+    toast('✓ הסריקה הצליחה');
+    watch(d.queued, false);
+  } catch (err) { toast('הסריקה נכשלה: ' + err.message, 5000, true); }
 }
 $('scanbtn').onclick = () => $('scanfile').click();
 $('galbtn').onclick = () => $('galfile').click();
@@ -589,15 +661,75 @@ $('stmtfile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     if (f.size > 8e6) throw new Error('הקובץ גדול מדי (עד 8MB)');
-    toast('קורא את הקובץ…');
     let body;
     if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) body = { kind: 'statement', files: [{ mime: 'application/pdf', data: await b64of(f) }] };
     else if (/^image\//.test(f.type)) body = { kind: 'statement', images: [await shrink(f, 2200)] };
     else body = { kind: 'statement', note: await sheetText(f) };
-    toast('שולח…'); const d = await queue(body);
-    toast(d.duplicate ? 'דף הפירוט הזה כבר הועלה ✓' : '✓ דף הפירוט התקבל – החיובים יופיעו בעוד כדקה', 5000);
-  } catch (err) { toast('ההעלאה נכשלה: ' + err.message, 6000); }
+    const d = await queue(body);
+    if (d.duplicate) { toast('דף הפירוט הזה כבר הועלה'); return; }
+    toast('✓ הקובץ הועלה');
+    watch(d.queued, true);
+  } catch (err) { toast('ההעלאה נכשלה: ' + err.message, 5000, true); }
 };
+
+// ===== לבדיקה =====
+let REVIEW = [];
+async function loadReview() {
+  const { data, error } = await SB.rpc('hh_review'); if (error) return;
+  REVIEW = data || []; renderReview();
+}
+function renderReview() {
+  const n = REVIEW.length;
+  $('revbanner').style.display = n ? 'block' : 'none';
+  $('revbanner').textContent = n === 1 ? 'קבלה אחת מחכה לבדיקה ←' : n + ' קבלות מחכות לבדיקה ←';
+  $('revcard').style.display = n ? '' : 'none';
+  $('revlist').innerHTML = REVIEW.map(r => '<div class="revitem"><div>' + esc(r.text || '(בלי טקסט)') + '</div>' +
+    '<div class="why">' + esc(r.reason) + ' · ' + new Date(r.at).toLocaleDateString('he-IL') + (r.owner ? ' · ' + esc(r.owner) : '') + '</div>' +
+    '<div class="acts">' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank">פתיחת הקבלה</a>' : '') +
+    '<a href="#" class="rscan">סריקה במקום</a><a href="#" class="rdis" data-id="' + r.id + '">הסתרה ✕</a></div></div>').join('');
+}
+$('revbanner').onclick = () => show('list');
+document.addEventListener('click', async e => {
+  const d = e.target.closest('.rdis'); if (d) { e.preventDefault(); await SB.rpc('hh_review_dismiss', { p_id: Number(d.dataset.id) }); REVIEW = REVIEW.filter(r => String(r.id) !== d.dataset.id); renderReview(); return; }
+  if (e.target.closest('.rscan')) { e.preventDefault(); $('scanfile').click(); return; }
+  const f = e.target.closest('.sfile'); if (f) {   // קובץ קבלה שמור (פרטי, נפתח בקישור זמני)
+    e.preventDefault(); const { data } = await SB.storage.from('receipts').createSignedUrl(f.dataset.p, 300);
+    if (data?.signedUrl) window.open(data.signedUrl, '_blank'); return;
+  }
+  const ed = e.target.closest('.edit'); if (ed) { e.preventDefault(); openEdit(ed.dataset.id); }
+});
+
+// ===== עריכת רכישה =====
+const CATS = ['מזון', 'ניקיון ובית', 'ביגוד והנעלה', 'צעצועים ומשחקים', 'בריאות ופארם', 'תשמישי קדושה', 'אלקטרוניקה', 'כלי בית וריהוט', 'תחבורה ודלק', 'מסעדות ובתי קפה', 'בילוי ופנאי', 'חינוך', 'מנויים ושירותים', 'תרומה', 'אחר'];
+let EDIT = null;
+function openEdit(id) {
+  const p = (FULL ? FULL.purchases : D.purchases).find(x => String(x.id) === String(id)); if (!p) return;
+  EDIT = p;
+  $('ed-m').value = p.merchant || ''; $('ed-t').value = p.total; $('ed-d').value = String(p.date).slice(0, 10);
+  $('ed-c').innerHTML = CATS.concat(CATS.includes(p.category) ? [] : [p.category]).map(c => '<option' + (c === p.category ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  $('ed-o').innerHTML = (ME.members || []).map(m => '<option' + (m.name === p.owner ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('');
+  $('edmodal').classList.add('on');
+}
+const closeEdit = () => { $('edmodal').classList.remove('on'); EDIT = null; };
+$('ed-x').onclick = closeEdit;
+$('edmodal').onclick = e => { if (e.target === $('edmodal')) closeEdit(); };
+$('ed-save').onclick = async () => {
+  if (!EDIT) return;
+  const { error } = await SB.rpc('hh_purchase_update', { p_id: EDIT.id, p_merchant: $('ed-m').value, p_total: Number($('ed-t').value), p_date: $('ed-d').value || null, p_category: $('ed-c').value, p_owner: $('ed-o').value });
+  if (error) { toast('השמירה נכשלה: ' + error.message, 5000); return; }
+  closeEdit(); toast('✓ נשמר', 2000); boot();
+};
+$('ed-del').onclick = async () => {
+  if (!EDIT || !confirm('למחוק את הרכישה "' + (EDIT.merchant || '') + '" על ' + ils2(EDIT.total) + '? אי אפשר לבטל.')) return;
+  const { error } = await SB.rpc('hh_purchase_delete', { p_id: EDIT.id });
+  if (error) { toast('המחיקה נכשלה: ' + error.message, 5000); return; }
+  closeEdit(); toast('✓ נמחק', 2000); boot();
+};
+// קישור לקיצור – מופיע רק כשהקובץ החתום קיים
+fetch('kabalot.shortcut', { method: 'HEAD' }).then(r => { if (r.ok) document.querySelectorAll('.shortcutlink').forEach(x => x.innerHTML = '<a href="kabalot.shortcut">"קבלות" (הורדה)</a>'); }).catch(() => {});
+// מדריך לפי סוג המכשיר (במחשב – שניהם)
+{ const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
+  if (ios) $('guide-android').style.display = 'none'; else if (and) { $('guide-ios').style.display = 'none'; $('guide-android').style.display = ''; } else $('guide-android').style.display = ''; }
 </script>
 </body>
 </html>
