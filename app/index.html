@@ -124,10 +124,11 @@
 .stmt{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stmt .sub{font-size:13px;opacity:.7}
 .stmt button{border:1px solid var(--c1);background:transparent;color:var(--c1);border-radius:10px;padding:8px 12px;font:inherit;white-space:nowrap}
-.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-14px);opacity:0;pointer-events:none;z-index:60;background:#fff;color:#1d2433;padding:10px 18px;border-radius:999px;box-shadow:0 6px 24px rgba(20,30,60,.18);font-size:14px;text-align:center;max-width:calc(100% - 32px);transition:opacity .22s,transform .22s}
-.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast.err{background:#fdecec;color:#b42318}
-.toast.ask{border-radius:16px;padding:12px 16px}
+.toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));transform:translateY(-20px);opacity:0;pointer-events:none;z-index:60;background:#fff;color:#1d2433;padding:16px 18px;border-radius:16px;border:2px solid var(--brand);box-shadow:0 10px 30px rgba(20,30,60,.28);font-size:17px;font-weight:600;text-align:center;transition:opacity .22s,transform .22s}
+.toast.on{opacity:1;transform:translateY(0);pointer-events:auto}
+.toast.err{background:#fdecec;color:#b42318;border-color:#e5484d}
+.toast.ask{font-weight:500}
+.grp-h{font-size:12px;color:var(--muted);margin:8px 0 2px;display:flex;justify-content:space-between}
 .revitem{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
 .revitem:last-child{border-bottom:0}
 .revitem .why{color:#b26b00;font-size:12px;margin-top:2px}
@@ -447,7 +448,10 @@ function buildMonths() {
   for (let i = 0; i < 12; i++) { months.unshift(y + '-' + String(m).padStart(2, '0')); if (--m === 0) { m = 12; y--; } }
 }
 
-function show(v) {
+function show(v, isBack) {
+  const curV = (document.querySelector('.view.on') || {}).id;
+  const NAV = window.__nav || (window.__nav = []);
+  if (!isBack && curV && curV !== 'v-' + v) { NAV.push(curV.slice(2)); if (NAV.length > 20) NAV.shift(); }
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0, 0);
@@ -492,7 +496,7 @@ function render() {
   // רשימת רכישות
   $('list-title').textContent = 'רכישות ' + mName(M);
   const all = D.purchases.filter(p => p.month === M).sort((a, b) => b.date.localeCompare(a.date));
-  $('plist').innerHTML = all.length ? all.map(purchaseRow).join('') : '<div class="empty">אין רכישות בחודש הזה</div>';
+  $('plist').innerHTML = all.length ? purchaseRows(all) : '<div class="empty">אין רכישות בחודש הזה</div>';
   document.querySelectorAll('#plist .top').forEach(t => t.onclick = () => t.parentElement.classList.toggle('open'));
   // חיובי אשראי (SMS / דפי פירוט) – מוצגים בנפרד ולא נספרים בסכום
   const ch = (D.charges || []).filter(c => String(c.date).slice(0, 7) === M && (!owner || c.owner === owner)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -514,7 +518,7 @@ function purchaseRow(p) {
     : '<div class="it"><div class="q">אין פירוט מוצרים לרכישה הזו</div></div>';
   const link = '<div class="it">' + (p.link && /^https?:/.test(p.link) ? '<a href="' + esc(p.link) + '" target="_blank">למקור ←</a>' : '<span></span>') +
     '<a href="#" class="edit" data-id="' + esc(p.id) + '">✏️ עריכה</a></div>';
-  return '<div class="p"><div class="top"><div><div class="m">' + esc(p.merchant) +
+  return '<div class="p" data-id="' + esc(p.id) + '"><div class="top"><div><div class="m">' + esc(p.merchant) +
     (p.category === DON ? '<span class="tag">תרומה</span>' : '') + (p.review ? '<span class="tag warn">לבדיקה</span>' : '') + (p.refund === 'other' ? '<span class="tag warn">החזר – לא מקוזז' + (p.refundOf ? ' (קנייה מ־' + fmtDate(p.refundOf) + ')' : '') + '</span>' : '') +
     '</div><div class="meta">' + fmtDate(p.date) + ' · ' + esc(p.category) + (its.length ? ' · ' + its.length + ' מוצרים' : '') + '</div></div>' +
     '<div class="m">' + ils2(p.total) + (p.orig ? '<div class="meta">' + esc(p.orig) + '</div>' : '') + '</div></div><div class="items">' + itemsHtml + link + '</div></div>';
@@ -539,7 +543,7 @@ function renderDrill() {
     $('dmerch').innerHTML = ms.map(([c, v]) => row(c, v, tot, 'var(--c2)', 'merchant')).join('') || '<div class="empty">—</div>';
     document.querySelectorAll('#dmerch .r').forEach(r => r.onclick = () => { drill.merchant = r.dataset.n; renderDrill(); window.scrollTo(0, 0); });
   }
-  $('dlistp').innerHTML = ps.sort((a, b) => b.date.localeCompare(a.date)).map(purchaseRow).join('') || '<div class="empty">אין רכישות</div>';
+  $('dlistp').innerHTML = purchaseRows(ps.sort((a, b) => b.date.localeCompare(a.date))) || '<div class="empty">אין רכישות</div>';
   document.querySelectorAll('#dlistp .top').forEach(t => t.onclick = () => t.parentElement.classList.toggle('open'));
 }
 
@@ -605,11 +609,26 @@ function shrink(file, max = 2400) {
       const k = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+      ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1], canvas: c });
     };
     img.onerror = () => bad(new Error('לא הצלחתי לקרוא את התמונה'));
     img.src = url;
   });
+}
+// קבלה מצולמת לרוחב (תמונה רחבה מגבוהה): שולחים אותה מסובבת לשני הכיוונים, והמודל קורא את זו שעומדת ישר
+function turn(c, dir) {
+  const o = document.createElement('canvas'); o.width = c.height; o.height = c.width;
+  const g = o.getContext('2d'); g.translate(o.width / 2, o.height / 2); g.rotate(dir * Math.PI / 2); g.drawImage(c, -c.width / 2, -c.height / 2);
+  return { mime: 'image/jpeg', data: o.toDataURL('image/jpeg', 0.85).split(',')[1] };
+}
+async function prepImages(files) {
+  const shots = await Promise.all(files.map(f => shrink(f)));
+  let rotated = false; const images = [];
+  for (const s of shots) {
+    if (s.canvas.width > s.canvas.height * 1.15) { rotated = true; images.push(turn(s.canvas, 1), turn(s.canvas, -1)); }
+    else images.push({ mime: s.mime, data: s.data });
+  }
+  return { images: images.slice(0, 4), note: rotated ? 'Some photos were taken sideways, so each of them is sent twice, rotated 90° in both directions. Read the copy whose text is upright and ignore the other copy (it is the same page, not another page).' : '' };
 }
 const b64of = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => bad(new Error('לא הצלחתי לקרוא את הקובץ')); r.readAsDataURL(f); });
 let XLSXlib = null;
@@ -645,8 +664,8 @@ async function sendImages(fileList) {
   const files = [...fileList].slice(0, 4); if (!files.length) return;
   // הכול ברקע: התראה כשהסריקה נשלחה, ועוד אחת כשהקבלה נוספה
   try {
-    const images = await Promise.all(files.map(f => shrink(f)));
-    const d = await queue({ images });
+    const { images, note } = await prepImages(files);
+    const d = await queue({ images, note });
     if (d.duplicate) { toast('הקבלה הזו כבר נשלחה'); return; }
     toast('✓ הסריקה הצליחה');
     watch(d.queued, false);
@@ -663,7 +682,7 @@ $('stmtfile').onchange = async e => {
     if (f.size > 8e6) throw new Error('הקובץ גדול מדי (עד 8MB)');
     let body;
     if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) body = { kind: 'statement', files: [{ mime: 'application/pdf', data: await b64of(f) }] };
-    else if (/^image\//.test(f.type)) body = { kind: 'statement', images: [await shrink(f, 2200)] };
+    else if (/^image\//.test(f.type)) body = { kind: 'statement', images: [await shrink(f, 2200)].map(x => ({ mime: x.mime, data: x.data })) };
     else body = { kind: 'statement', note: await sheetText(f) };
     const d = await queue(body);
     if (d.duplicate) { toast('דף הפירוט הזה כבר הועלה'); return; }
@@ -730,6 +749,61 @@ fetch('kabalot.shortcut', { method: 'HEAD' }).then(r => { if (r.ok) document.que
 // מדריך לפי סוג המכשיר (במחשב – שניהם)
 { const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
   if (ios) $('guide-android').style.display = 'none'; else if (and) { $('guide-ios').style.display = 'none'; $('guide-android').style.display = ''; } else $('guide-android').style.display = ''; }
+
+function EDIT_LINK(p) { return '<a href="#" class="edit" data-id="' + esc(p.id) + '">✏️ עריכה</a>'; }
+// כמה הזמנות מאותו עסק באותו יום (למשל AliExpress) – שורה אחת עם פירוט לפי הזמנה
+function purchaseRows(list) {
+  const out = [], seen = {};
+  for (const p of list) {
+    const k = String(p.merchant || '').trim().toLowerCase() + '|' + p.date;
+    if (Number(p.total) < 0 || !p.merchant) { out.push([p]); continue; }
+    if (seen[k]) seen[k].push(p); else { seen[k] = [p]; out.push(seen[k]); }
+  }
+  return out.map(g => g.length === 1 ? purchaseRow(g[0]) : groupRow(g)).join('');
+}
+function groupRow(g) {
+  const tot = g.reduce((a, p) => a + (Number(p.total) || 0), 0);
+  const nItems = g.reduce((a, p) => a + (ITEMS_BY[p.id] || []).length, 0);
+  const body = g.map((p, i) => {
+    const its = ITEMS_BY[p.id] || [];
+    return '<div class="grp-h" data-pid="' + esc(p.id) + '"><span>הזמנה ' + (i + 1) + (p.review ? ' · לבדיקה' : '') + '</span><span>' + ils2(p.total) + '</span></div>' +
+      (its.length ? its.map(it => '<div class="it"><div>' + esc(it.name) + ' <span class="q">' + (it.unit === 'ק״ג' ? it.qty + ' ק״ג' : '×' + it.qty) + '</span></div><div>' + ils2(it.price) + '</div></div>').join('') : '<div class="it"><div class="q">אין פירוט מוצרים</div></div>') +
+      (p.link && /^https?:/.test(p.link) ? '<div class="it"><a href="' + esc(p.link) + '" target="_blank">למקור ←</a>' + EDIT_LINK(p) + '</div>' : (EDIT_LINK(p) ? '<div class="it"><span></span>' + EDIT_LINK(p) + '</div>' : ''));
+  }).join('');
+  const p0 = g[0];
+  return '<div class="p" data-id="' + esc(p0.id) + '"><div class="top"><div><div class="m">' + esc(p0.merchant) + '<span class="tag">' + g.length + ' הזמנות</span>' +
+    '</div><div class="meta">' + fmtDate(p0.date) + ' · ' + esc(p0.category) + (nItems ? ' · ' + nItems + ' מוצרים' : '') + '</div></div>' +
+    '<div class="m">' + ils2(tot) + '</div></div><div class="items">' + body + '</div></div>';
+}
+// חזרה אחורה בהחלקה (אצבע מימין לשמאל)
+function goBack() {
+  const NAV = window.__nav || (window.__nav = []);
+  if ($('v-drill') && $('v-drill').classList.contains('on')) { $('back').click(); return; }
+  const prev = NAV.pop(); if (prev) show(prev, true);
+}
+(() => {
+  let x0 = 0, y0 = 0, t0 = 0, ok = false;
+  document.addEventListener('touchstart', e => {
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+    ok = e.touches.length === 1 && !e.target.closest('input,textarea,select,.bars,.modal,.toast');
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (dx < -80 && Math.abs(dy) < Math.abs(dx) * 0.5 && Date.now() - t0 < 700) goBack();
+  }, { passive: true });
+})();
+
+// לחיצה ארוכה על רכישה – עריכה ושיוך מחדש (בהזמנה מקובצת: על שורת ההזמנה בפנים)
+(() => {
+  let tm = null, moved = false;
+  document.addEventListener('touchstart', e => {
+    const el = e.target.closest('.grp-h[data-pid], .p[data-id]'); if (!el) return; moved = false;
+    tm = setTimeout(() => { tm = null; if (!moved) { navigator.vibrate && navigator.vibrate(15); openEdit(el.dataset.pid || el.dataset.id); } }, 550);
+  }, { passive: true });
+  document.addEventListener('touchmove', () => { moved = true; clearTimeout(tm); }, { passive: true });
+  document.addEventListener('touchend', () => clearTimeout(tm), { passive: true });
+  document.addEventListener('contextmenu', e => { const el = e.target.closest('.grp-h[data-pid], .p[data-id]'); if (el) { e.preventDefault(); openEdit(el.dataset.pid || el.dataset.id); } });
+})();
 </script>
 </body>
 </html>
