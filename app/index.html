@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>if(location.hostname==="zivmeireng.github.io")location.replace("https://obili.pages.dev/"+location.search+location.hash)</script>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -45,7 +46,7 @@
   /* months chart */
   .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
   .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;height:100%;justify-content:flex-end}
-  .bar i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:#d9defc;transition:.2s}
+  .bar i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:#cfe4e1;transition:.2s}
   .bar.on i{background:var(--brand)}
   .bar em{font-style:normal;font-size:10px;color:var(--muted)}
   /* category rows */
@@ -163,6 +164,25 @@
 .sheet .btns{display:flex;gap:8px;margin-top:14px}
 .sheet .btns button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
 .b-save{background:var(--brand);color:#fff}.b-del{background:#fdecec;color:var(--bad)}.b-cancel{background:var(--brand-soft);color:var(--brand)}
+.fab2.plus{font-size:28px;font-weight:400;line-height:46px;padding:0;background:var(--brand);color:#fff;box-shadow:0 0 0 2px var(--gold),0 4px 14px rgba(0,0,0,.22);transition:transform .2s}
+.addmenu{display:flex;flex-direction:column;gap:8px}
+.addmenu button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:start;cursor:pointer}
+.addmenu button span{font-size:22px;width:30px;text-align:center}
+.addmenu button small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.mamt{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:4px 0 6px}
+.mamt b{font-size:26px;color:var(--muted);font-weight:600}
+.sheet .mamt input{width:180px;border:0;border-bottom:2px solid var(--brand);border-radius:0;background:transparent;font-size:38px;font-weight:700;text-align:center;padding:4px;color:var(--ink)}
+.mchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.mchips .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.mchips .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.mmore{display:block;width:100%;margin-top:10px;border:0;background:transparent;color:var(--brand);font:inherit;font-weight:600;padding:6px;cursor:pointer}
+#m-extra{display:none}#m-extra.on{display:block}
+.mit{display:grid;grid-template-columns:1fr 58px 84px 30px;gap:6px;margin-bottom:6px;align-items:center}
+.sheet .mit input{padding:9px 8px}
+.mit .x{border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;padding:0}
+.madd{border:1px dashed var(--brand);background:transparent;color:var(--brand);border-radius:10px;padding:8px;width:100%;font:inherit;cursor:pointer}
+.msum{font-size:13px;color:var(--muted);margin:6px 0 0}
+.sheet.tall{max-height:88vh;overflow-y:auto}
 .chg{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .chg:last-child{border-bottom:0}
 </style>
@@ -305,9 +325,33 @@
   <div class="row2"><div><label>קטגוריה</label><select id="ed-c"></select></div><div><label>של מי</label><select id="ed-o"></select></div></div>
   <div class="btns"><button class="b-save" id="ed-save">שמירה</button><button class="b-del" id="ed-del">מחיקה</button><button class="b-cancel" id="ed-x">ביטול</button></div>
 </div></div>
+<div class="modal" id="addm"><div class="sheet">
+  <h3>הוספה</h3>
+  <div class="addmenu">
+    <button id="a-man"><span>✏️</span><div>הקלדה ידנית<small>קנית בלי קבלה? מכניסים סכום וזהו</small></div></button>
+    <button id="a-gal"><span>🖼️</span><div>קבלה מהגלריה<small>צילום מסך או תמונה ששמרת</small></div></button>
+    <button id="a-stmt"><span>📄</span><div>דף פירוט מכרטיס אשראי<small>PDF / אקסל מאפליקציית האשראי</small></div></button>
+  </div>
+  <div class="btns"><button class="b-cancel" id="a-x">ביטול</button></div>
+</div></div>
+<div class="modal" id="manm"><div class="sheet tall">
+  <h3>רכישה ידנית</h3>
+  <div class="mamt"><b>₪</b><input id="m-t" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0" enterkeyhint="done"></div>
+  <label>על מה / איפה <span style="opacity:.7">(לא חובה)</span></label><input id="m-m" list="m-ml" placeholder="למשל: שוק, פלאפל, מונית" autocomplete="off" enterkeyhint="done"><datalist id="m-ml"></datalist>
+  <label>קטגוריה</label><div class="mchips" id="m-c"></div>
+  <button class="mmore" id="m-more">+ פירוט (תאריך, מי קנה, מוצרים)</button>
+  <div id="m-extra">
+    <div class="row2"><div><label>תאריך</label><input id="m-d" type="date"></div><div><label>של מי</label><select id="m-o"></select></div></div>
+    <label>מוצרים <span style="opacity:.7">(שם · כמות · מחיר לשורה)</span></label>
+    <div id="m-items"></div>
+    <button class="madd" id="m-addit">+ מוצר</button>
+    <div class="msum" id="m-sum"></div>
+  </div>
+  <div class="btns"><button class="b-save" id="m-save">הוספה</button><button class="b-cancel" id="m-x">ביטול</button></div>
+</div></div>
 <button class="fab" id="scanbtn" style="display:none">📷 סריקת קבלה</button>
 <input type="file" id="scanfile" accept="image/*" capture="environment" multiple style="display:none">
-<button class="fab2" id="galbtn" style="display:none" title="קבלה מהגלריה">🖼️</button>
+<button class="fab2 plus" id="galbtn" style="display:none" title="הוספה" aria-label="הוספה">+</button>
 <input type="file" id="galfile" accept="image/*" multiple style="display:none">
 <input type="file" id="stmtfile" accept=".pdf,.xlsx,.xls,.csv,application/pdf,image/*" style="display:none">
 <div class="toast" id="toast"></div>
@@ -796,7 +840,70 @@ async function sendImages(fileList) {
   } catch (err) { toast('הסריקה נכשלה: ' + err.message, 5000, true); }
 }
 $('scanbtn').onclick = () => $('scanfile').click();
-$('galbtn').onclick = () => $('galfile').click();
+$('galbtn').onclick = () => $('addm').classList.add('on');
+// ===== תפריט הוספה + רכישה ידנית =====
+const closeAdd = () => $('addm').classList.remove('on');
+$('a-x').onclick = closeAdd; $('addm').onclick = e => { if (e.target === $('addm')) closeAdd(); };
+$('a-gal').onclick = () => { closeAdd(); $('galfile').click(); };
+$('a-stmt').onclick = () => { closeAdd(); $('stmtfile').click(); };
+$('a-man').onclick = () => { closeAdd(); openManual(); };
+let MCAT = '';
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function manCats() {
+  const cnt = {}; (FULL ? FULL.purchases : (D ? D.purchases : [])).forEach(p => { if (p.category && p.category !== DON) cnt[p.category] = (cnt[p.category] || 0) + 1; });
+  return CATS.filter(c => c !== DON).sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || (a === 'אחר') - (b === 'אחר'));
+}
+function drawManCats() { $('m-c').innerHTML = manCats().map(c => '<button type="button" class="chip' + (c === MCAT ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>').join(''); }
+$('m-c').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; MCAT = MCAT === c.dataset.c ? '' : c.dataset.c; drawManCats(); };
+function manItemRow(it = {}) {
+  const d = document.createElement('div'); d.className = 'mit';
+  d.innerHTML = '<input class="in" placeholder="מוצר" value="' + esc(it.name || '') + '"><input class="iq" type="number" min="0" step="any" inputmode="decimal" placeholder="כמות"><input class="ip" type="number" step="0.01" inputmode="decimal" placeholder="₪"><button type="button" class="x" aria-label="הסרה">×</button>';
+  d.querySelector('.x').onclick = () => { d.remove(); manSum(); };
+  d.querySelectorAll('input').forEach(i => i.oninput = manSum);
+  $('m-items').appendChild(d); return d;
+}
+let MAUTO = false;
+function manItems() {
+  return [...$('m-items').querySelectorAll('.mit')].map(r => ({ name: r.querySelector('.in').value.trim(), qty: r.querySelector('.iq').value, price: r.querySelector('.ip').value })).filter(i => i.name || i.price);
+}
+function manSum() {
+  const its = manItems(), s = its.reduce((a, i) => a + (Number(i.price) || 0), 0);
+  $('m-sum').textContent = its.length && s ? 'סכום המוצרים: ' + ils2(s) : '';
+  if (s && (MAUTO || !$('m-t').value)) { $('m-t').value = Math.round(s * 100) / 100; MAUTO = true; }
+}
+$('m-t').oninput = () => { MAUTO = false; };
+function openManual() {
+  MCAT = ''; MAUTO = false;
+  $('m-t').value = ''; $('m-m').value = ''; $('m-d').value = todayISO(); $('m-items').innerHTML = ''; $('m-sum').textContent = '';
+  $('m-extra').classList.remove('on'); $('m-more').style.display = '';
+  const ps = FULL ? FULL.purchases : (D ? D.purchases : []);
+  $('m-ml').innerHTML = [...new Set(ps.map(p => p.merchant).filter(Boolean))].slice(0, 300).map(m => '<option value="' + esc(m) + '">').join('');
+  const mine = ME && ME.me ? ME.me.name : owner;
+  $('m-o').innerHTML = ((ME && ME.members) || []).map(m => '<option' + (m.name === mine ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('');
+  drawManCats();
+  $('manm').classList.add('on');
+  setTimeout(() => $('m-t').focus(), 60);
+}
+$('m-m').onchange = () => {
+  const v = $('m-m').value.trim(); if (!v || MCAT) return;
+  const ps = (FULL ? FULL.purchases : D.purchases).filter(p => p.merchant === v && p.category);
+  if (ps.length) { MCAT = ps[ps.length - 1].category; drawManCats(); }
+};
+$('m-more').onclick = () => { $('m-extra').classList.add('on'); $('m-more').style.display = 'none'; if (!$('m-items').children.length) manItemRow(); };
+$('m-addit').onclick = () => manItemRow().querySelector('.in').focus();
+const closeMan = () => $('manm').classList.remove('on');
+$('m-x').onclick = closeMan; $('manm').onclick = e => { if (e.target === $('manm')) closeMan(); };
+$('m-t').onkeydown = $('m-m').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('m-save').click(); } };
+$('m-save').onclick = async () => {
+  const its = manItems(), tot = Number($('m-t').value) || its.reduce((a, i) => a + (Number(i.price) || 0), 0);
+  if (!(tot > 0)) { toast('צריך להכניס סכום', 2500, true); $('m-t').focus(); return; }
+  const btn = $('m-save'); btn.disabled = true;
+  const { error } = await SB.rpc('hh_purchase_add', { p_merchant: $('m-m').value.trim(), p_total: tot, p_date: $('m-d').value || todayISO(), p_category: MCAT || 'אחר', p_owner: $('m-o').value || '',
+    p_items: its.filter(i => i.name).map(i => ({ name: i.name, qty: i.qty || null, price: i.price || null, category: MCAT || null })) });
+  btn.disabled = false;
+  if (error) { toast('ההוספה נכשלה: ' + error.message, 5000, true); return; }
+  closeMan(); toast('✓ נוסף: ' + ($('m-m').value.trim() || 'רכישה ידנית') + ' · ' + ils2(tot), 2500); boot();
+};
 $('scanfile').onchange = e => { addParts(e.target.files); e.target.value = ''; };
 $('galfile').onchange = e => { addParts(e.target.files); e.target.value = ''; };
 $('stmtbtn').onclick = () => $('stmtfile').click();
