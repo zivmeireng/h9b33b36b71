@@ -128,9 +128,9 @@
 .stmt{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stmt .sub{font-size:13px;opacity:.7}
 .stmt button{border:1px solid var(--c1);background:transparent;color:var(--c1);border-radius:10px;padding:8px 12px;font:inherit;white-space:nowrap}
-.toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));transform:translateY(-20px);opacity:0;pointer-events:none;z-index:60;background:#fff;color:#1d2433;padding:16px 18px;border-radius:16px;border:2px solid var(--brand);box-shadow:0 10px 30px rgba(20,30,60,.28);font-size:17px;font-weight:600;text-align:center;transition:opacity .22s,transform .22s}
+.toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));transform:translateY(-20px);opacity:0;pointer-events:none;z-index:60;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);color:#1d2433;padding:16px 18px;border-radius:16px;border:2px solid var(--brand);box-shadow:0 10px 30px rgba(20,30,60,.28);font-size:17px;font-weight:600;text-align:center;transition:opacity .22s,transform .22s}
 .toast.on{opacity:1;transform:translateY(0);pointer-events:auto}
-.toast.err{background:#fdecec;color:#b42318;border-color:#e5484d}
+.toast.err{background:rgba(253,236,236,.78);color:#b42318;border-color:#e5484d}
 .toast.ask{font-weight:500}
 .grp-h{font-size:12px;color:var(--muted);margin:8px 0 2px;display:flex;justify-content:space-between}
 .revitem{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
@@ -140,6 +140,13 @@
 .banner{display:block;background:#fff4e0;color:#8a5300;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(20,25,40,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
+.parts{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px}
+.parts .pt{position:relative;flex:0 0 auto}
+.parts img{height:120px;border-radius:10px;border:1px solid var(--line);display:block}
+.parts .n{position:absolute;top:4px;right:4px;background:var(--brand);color:#fff;border-radius:9px;font-size:12px;padding:1px 7px}
+.parts .x{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:26px;padding:0;cursor:pointer}
+.sheet .hint{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.b-more{background:var(--brand-soft);color:var(--brand);font-weight:600}
 .sheet{background:#fff;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px}
 .sheet h3{margin:0 0 10px;font-size:17px}
 .sheet label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
@@ -276,6 +283,13 @@
   </div>
 </div>
 
+<div class="modal" id="partsm"><div class="sheet">
+  <h3>הקבלה לפני שליחה</h3>
+  <div class="hint">קבלה ארוכה? מצלמים אותה בחלקים מלמעלה למטה, כדאי שכל חלק יחפוף מעט לקודם.</div>
+  <div class="parts" id="partsv"></div>
+  <div class="btns"><button class="b-more" id="pmore">📷 צילום המשך הקבלה</button></div>
+  <div class="btns"><button class="b-save" id="psend">✓ שליחה</button><button class="b-cancel" id="pcancel">ביטול</button></div>
+</div></div>
 <div class="modal" id="edmodal"><div class="sheet">
   <h3>עריכת רכישה</h3>
   <label>בית עסק</label><input id="ed-m">
@@ -708,7 +722,10 @@ async function prepImages(files) {
     if (s.canvas.width > s.canvas.height * 1.15) { rotated = true; images.push(turn(s.canvas, 1), turn(s.canvas, -1)); }
     else images.push({ mime: s.mime, data: s.data });
   }
-  return { images: images.slice(0, 4), note: rotated ? 'Some photos were taken sideways, so each of them is sent twice, rotated 90° in both directions. Read the copy whose text is upright and ignore the other copy (it is the same page, not another page).' : '' };
+  const notes = [];
+  if (shots.length > 1) notes.push('These ' + shots.length + ' photos are consecutive parts of ONE long paper receipt, photographed top to bottom in order (part 1 is the top of the receipt). Neighbouring parts usually overlap: the bottom of one photo can show the same lines as the top of the next. Join them into a single receipt and count every line only once — a line that appears at the bottom of one part and again at the top of the next part (same text and same price) is one line, not two. Return one purchase.');
+  if (rotated) notes.push('Some photos were taken sideways, so each of them is sent twice, rotated 90° in both directions. Read the copy whose text is upright and ignore the other copy (it is the same page, not another page or another part).');
+  return { images: images.slice(0, 8), note: notes.join(' ') };
 }
 const b64of = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => bad(new Error('לא הצלחתי לקרוא את הקובץ')); r.readAsDataURL(f); });
 let XLSXlib = null;
@@ -740,8 +757,27 @@ async function watch(id, stmt) {
   }
   boot();
 }
+// חלקי קבלה שצולמו ועוד לא נשלחו
+let PARTS = [];
+const MAXP = 4;
+function showParts() {
+  $('partsv').innerHTML = PARTS.map((f, i) => '<div class="pt"><img src="' + f.url + '"><span class="n">' + (i + 1) + '</span><button class="x" data-i="' + i + '">✕</button></div>').join('');
+  $('pmore').disabled = PARTS.length >= MAXP;
+  $('pmore').textContent = PARTS.length >= MAXP ? 'עד ' + MAXP + ' חלקים לקבלה' : '📷 צילום המשך הקבלה';
+  $('psend').textContent = PARTS.length > 1 ? '✓ שליחת ' + PARTS.length + ' החלקים כקבלה אחת' : '✓ שליחה';
+  $('partsm').classList.add('on');
+}
+function closeParts() { PARTS.forEach(f => URL.revokeObjectURL(f.url)); PARTS = []; $('partsm').classList.remove('on'); }
+function addParts(fileList) {
+  [...fileList].forEach(f => { if (PARTS.length < MAXP) PARTS.push({ file: f, url: URL.createObjectURL(f) }); });
+  if (PARTS.length) showParts();
+}
+$('partsv').onclick = e => { const b = e.target.closest('.x'); if (!b) return; const [f] = PARTS.splice(+b.dataset.i, 1); URL.revokeObjectURL(f.url); PARTS.length ? showParts() : closeParts(); };
+$('pmore').onclick = () => $('scanfile').click();
+$('pcancel').onclick = closeParts;
+$('psend').onclick = () => { const files = PARTS.map(p => p.file); closeParts(); sendImages(files); };
 async function sendImages(fileList) {
-  const files = [...fileList].slice(0, 4); if (!files.length) return;
+  const files = [...fileList].slice(0, MAXP); if (!files.length) return;
   // הכול ברקע: התראה כשהסריקה נשלחה, ועוד אחת כשהקבלה נוספה
   try {
     const { images, note } = await prepImages(files);
@@ -753,8 +789,8 @@ async function sendImages(fileList) {
 }
 $('scanbtn').onclick = () => $('scanfile').click();
 $('galbtn').onclick = () => $('galfile').click();
-$('scanfile').onchange = e => { const f = e.target.files; sendImages(f).then(() => e.target.value = ''); };
-$('galfile').onchange = e => { const f = e.target.files; sendImages(f).then(() => e.target.value = ''); };
+$('scanfile').onchange = e => { addParts(e.target.files); e.target.value = ''; };
+$('galfile').onchange = e => { addParts(e.target.files); e.target.value = ''; };
 $('stmtbtn').onclick = () => $('stmtfile').click();
 $('stmtbtn2').onclick = () => $('stmtfile').click();
 $('stmtfile').onchange = async e => {
