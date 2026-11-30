@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="הוצאות">
 <meta name="theme-color" content="#4f6cf7">
+<link rel="manifest" href="manifest.webmanifest">
 <title>הוצאות הבית</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f6cf7'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial'%3E%E2%82%AA%3C/text%3E%3C/svg%3E">
@@ -324,6 +325,15 @@ function load(json, fromCache) {
   $('updated').textContent = (fromCache ? 'מתעדכן… · ' : 'עודכן ') + new Date(D.updated).toLocaleString('he-IL', {day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'});
   return true;
 }
+// קיצור במסך הבית שנשמר עם קישור כניסה ישן בכתובת: הספרייה מנסה אותו בכל פתיחה, נכשלת ומוחקת את ההתחברות.
+// לכן מוחקים קישור כניסה מהכתובת אם כבר מחוברים או אם פג תוקפו.
+(() => {
+  if (!/access_token=|refresh_token=|error_description=/.test(location.hash)) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  const exp = +p.get('expires_at') || 0;
+  let stored = false; try { stored = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
+  if (stored || p.get('error_description') || exp * 1000 < Date.now() + 60000) history.replaceState(null, '', location.pathname + location.search);
+})();
 const SB = supabase.createClient('https://dsolzfolmpfkthgmtjph.supabase.co', 'sb_publishable_EH2O7B6okg9dpPnVUw2XZQ_CDMUScUh',
   { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 const LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -404,6 +414,7 @@ async function boot() {
     LSset('hh_data', null); return showLogin();
   }
   $('femail').textContent = session.user.email || '';
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname); // כתובת נקייה – כך גם 'הוספה למסך הבית' שומרת כתובת תקינה
   saveHandoff();
   const cached = LS('hh_data');
   if (cached && !started) load(cached, true);
