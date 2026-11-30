@@ -1,0 +1,11 @@
+{
+  "name": "הוצאות הבית",
+  "short_name": "הוצאות",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fa",
+  "theme_color": "#4f6cf7",
+  "lang": "he",
+  "dir": "rtl"
+}
