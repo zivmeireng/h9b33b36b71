@@ -183,6 +183,11 @@
 .madd{border:1px dashed var(--brand);background:transparent;color:var(--brand);border-radius:10px;padding:8px;width:100%;font:inherit;cursor:pointer}
 .msum{font-size:13px;color:var(--muted);margin:6px 0 0}
 .sheet.tall{max-height:88vh;overflow-y:auto}
+.banner.mailb{background:var(--brand-soft);color:var(--brand-dark)}
+.mailrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mailrow .st{font-size:12px;color:var(--muted)}
+.mailrow .st.bad{color:var(--bad)}
+.mailrow button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:4px}
 .chg{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .chg:last-child{border-bottom:0}
 </style>
@@ -222,6 +227,7 @@
     <!-- סקירה -->
     <section class="view on" id="v-home">
       <a class="banner" id="revbanner" style="display:none"></a>
+      <a class="banner mailb" id="mailbanner" style="display:none"></a>
       <div class="banner" id="installbanner" style="display:none">📲 כדי שזה יהיה אפליקציה: כפתור השיתוף ← "הוספה למסך הבית". האפליקציה תיפתח כבר מחוברת.</div>
       <button class="stmtq" id="stmtbtn2">📄 העלאת דף פירוט מכרטיס אשראי</button>
       <div class="card hero">
@@ -281,6 +287,11 @@
         <button class="sec" id="fshare">העתקת הזמנה</button>
         <div id="fmembers" style="margin-top:12px"></div>
       </div>
+      <div class="card" id="mailcard"><h2>קבלות מהמייל</h2>
+        <div class="sub">מחברים את ה-Gmail פעם אחת, והקבלות, החשבוניות והתרומות של השנה האחרונה נכנסות לבד. קריאה בלבד: לא שולחים, לא מוחקים ולא משנים נקרא/לא נקרא.</div>
+        <div id="fmail"></div>
+        <button id="fgmail">חיבור ה-Gmail שלי</button>
+      </div>
       <div class="card"><h2>חיבור הטלפון הזה</h2>
         <div class="sub">כדי שקבלות מסמס ייכנסו אוטומטית מהטלפון הזה</div>
         <div id="fsources"></div>
@@ -292,7 +303,7 @@
           <li><b>אפליקציה במסך הבית:</b> אחרי שנכנסתם כאן ב-Safari ← כפתור השיתוף (ריבוע עם חץ) ← "הוספה למסך הבית". האפליקציה תיפתח כבר מחוברת ותישאר מחוברת.</li>
           <li><b>קבלות מ-SMS:</b> "חיבור טלפון" למעלה ← מעתיקים את המפתח ← מתקינים את הקיצור <span class="shortcutlink">(יתווסף בקרוב)</span> ומדביקים כשהוא שואל.</li>
           <li><b>אוטומציה:</b> קיצורים ← אוטומציה ← + ← "הודעה" ← בלי תנאי (או "מכילה" http) ← "הפעלה מיידית" ← פעולה: הפעלת הקיצור "קבלות" עם "קלט הקיצור" ← לכבות "הודעה בעת הפעלה".</li>
-          <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה" (או 🖼️ מהגלריה).</li>
+          <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה", ובכפתור ה-+ גם מהגלריה או הקלדה ידנית.</li>
           <li><b>פעם בחודש:</b> מורידים את דף הפירוט מאפליקציית האשראי ומעלים ב"רכישות".</li>
         </ol>
       </div>
@@ -300,7 +311,7 @@
         <ol class="steps">
           <li><b>אפליקציה במסך הבית:</b> פותחים את הדף הזה ב-Chrome ← תפריט ⋮ ← "התקנת האפליקציה" / "הוספה למסך הבית".</li>
           <li><b>קבלות מ-SMS ומהתראות האשראי:</b> אפליקציית אנדרואיד קטנה שמבקשת הרשאה אחת ואז עובדת לבד – בהכנה. בינתיים הקבלות מהמייל ומהסריקה נקלטות כרגיל.</li>
-          <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה" (או 🖼️ מהגלריה).</li>
+          <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה", ובכפתור ה-+ גם מהגלריה או הקלדה ידנית.</li>
           <li><b>פעם בחודש:</b> מורידים את דף הפירוט מאפליקציית האשראי ומעלים ב"רכישות".</li>
         </ol>
       </div>
@@ -542,6 +553,7 @@ function renderFamily() {
   const names = (ME.members || []).map(m => m.name);
   $('owners').innerHTML = names.length > 1 ? '<span class="chip" data-o="">כולם</span>' + names.map(n => '<span class="chip" data-o="' + esc(n) + '">' + esc(n) + '</span>').join('') : '';
   if (owner && !names.includes(owner)) owner = '';
+  loadMail().catch(() => {});
   document.querySelectorAll('#owners .chip').forEach(c => c.classList.toggle('on', c.dataset.o === owner));
 }
 $('fshare').onclick = async () => {
@@ -557,6 +569,43 @@ $('fconnect').onclick = async () => {
     '<ol class="steps"><li>מתקינים את קיצור "קבלות" (קישור יופיע כאן)</li><li>כשהקיצור שואל – מדביקים את המפתח</li><li>קיצורים ← אוטומציה ← "כשמתקבלת הודעה" ← הפעלה מיידית ← מפעיל את "קבלות"</li></ol>';
   $('tokcopy').onclick = async () => { try { await navigator.clipboard.writeText(data); $('tokcopy').textContent = 'הועתק ✓'; } catch (e) {} };
 };
+// ===== חיבור Gmail ישיר (גנרי לכל משתמש, אייפון ואנדרואיד) =====
+let MAIL = [];
+async function connectGmail() {
+  toast('פותח את Google…', 1500);
+  const { data, error } = await SB.functions.invoke('gmail', { body: { action: 'connect' } });
+  if (error || !data || !data.url) {
+    let why = ''; try { why = (await error.context.json()).error; } catch (e) {}
+    toast(why === 'not_configured' ? 'החיבור ל-Gmail עוד בהגדרה – נסו שוב בקרוב' : 'לא הצלחנו להתחיל את החיבור – נסו שוב', 4000, true); return;
+  }
+  location.href = data.url;   // Google ← אישור ← דף "חובר" ← חזרה לאפליקציה
+}
+function mailState(a) {
+  if (a.status === 'needs_reauth') return '<span class="st bad">החיבור פג – צריך לחבר מחדש</span>';
+  return '<span class="st">' + (a.backfill_done ? 'מחובר · ' + a.found + ' קבלות' : 'סורק את השנה האחרונה… ' + a.scanned + ' מיילים') + '</span>';
+}
+async function loadMail() {
+  const { data } = await SB.rpc('hh_mail_status'); MAIL = data || [];
+  const live = MAIL.filter(a => a.status !== 'revoked');
+  $('fmail').innerHTML = live.map(a => '<div class="mailrow"><div><div>' + esc(a.email) + (a.owner ? ' <span class="st">(' + esc(a.owner) + ')</span>' : '') + '</div>' + mailState(a) + '</div>' +
+    (a.mine ? '<button data-dis="' + a.id + '">ניתוק</button>' : '') + '</div>').join('');
+  const mine = live.filter(a => a.mine);
+  $('fgmail').textContent = mine.length ? '+ חיבור חשבון Gmail נוסף' : 'חיבור ה-Gmail שלי';
+  const b = $('mailbanner'), re = mine.find(a => a.status === 'needs_reauth');
+  if (re) { b.textContent = '📧 החיבור ל-Gmail (' + re.email + ') פג – לחצו לחיבור מחדש'; b.style.display = ''; }
+  else if (!mine.length) { b.textContent = '📧 חברו את ה-Gmail, והקבלות מהמייל ייכנסו לבד ←'; b.style.display = ''; }
+  else b.style.display = 'none';
+}
+$('fgmail').onclick = connectGmail;
+$('mailbanner').onclick = e => { e.preventDefault(); connectGmail(); };
+$('fmail').onclick = async e => {
+  const d = e.target.closest('[data-dis]'); if (!d) return;
+  if (!confirm('לנתק את ה-Gmail? קבלות שכבר נכנסו יישארו.')) return;
+  await SB.rpc('hh_mail_disconnect', { p_id: d.dataset.dis }); loadMail();
+};
+(() => { const q = new URLSearchParams(location.search).get('gmail'); if (!q) return;
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => toast(q === 'ok' ? '✓ ה-Gmail חובר – הקבלות של השנה האחרונה נכנסות ברקע' : 'החיבור ל-Gmail לא הושלם', 4000, q !== 'ok'), 800); })();
 const logout = async e => { e && e.preventDefault(); await SB.auth.signOut(); ['hh_data', 'hh_owner'].forEach(k => LSset(k, null)); location.reload(); };
 $('logout2').onclick = logout;
 SB.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !started && $('login').style.display !== 'none') { screen('loading'); boot(); } });
