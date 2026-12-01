@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ee">
+<link rel="icon" href="favicon.png">
+<title>OBILI · חיבור Gmail</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f7f5ee;color:#15302f;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:24px;box-sizing:border-box}
+  .box{max-width:380px;width:100%;text-align:center}
+  img{width:72px;height:72px;border-radius:18px}
+  .mark{font-weight:800;letter-spacing:.14em;color:#155f61;margin:8px 0 22px}
+  h1{font-size:22px;margin:0 0 8px}
+  p{color:#5f6f6c;line-height:1.5;margin:0 0 22px}
+  .em{direction:ltr;unicode-bidi:isolate;color:#15302f;font-weight:600}
+  a.btn{display:block;background:#1b7477;color:#fff;text-decoration:none;border-radius:14px;padding:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="icon-192.png" alt="">
+  <div class="mark">OBILI</div>
+  <h1 id="t"></h1>
+  <p id="d"></p>
+  <a class="btn" id="b" href="./">חזרה לאפליקציה</a>
+</div>
+<script>
+  const q = new URLSearchParams(location.search), r = q.get('r') || 'error', e = q.get('e') || '';
+  const M = {
+    ok: ['✓ ה-Gmail חובר', 'הקבלות, החשבוניות והתרומות של השנה האחרונה נכנסות עכשיו ברקע, ומעכשיו גם כל קבלה חדשה. אפשר לחזור לאפליקציה.'],
+    scope: ['כמעט', 'לא סומנה ההרשאה לקריאת המיילים. חזרו לאפליקציה, לחצו שוב על "חיבור ה-Gmail שלי" וסמנו את התיבה של Gmail.'],
+    denied: ['החיבור בוטל', 'לא חיברנו את ה-Gmail. אפשר לנסות שוב מהאפליקציה מתי שרוצים.'],
+    expired: ['פג הזמן', 'עבר יותר מדי זמן. חזרו לאפליקציה ולחצו שוב על החיבור.'],
+    error: ['משהו השתבש', 'לא הצלחנו להשלים את החיבור. נסו שוב מהאפליקציה.']
+  }[r] || [];
+  document.getElementById('t').textContent = M[0] || 'משהו השתבש';
+  const d = document.getElementById('d'); d.textContent = M[1] || '';
+  if (r === 'ok' && e) { const s = document.createElement('div'); s.className = 'em'; s.textContent = e; s.style.margin = '-12px 0 22px'; d.after(s); }
+  const back = './?gmail=' + (r === 'ok' ? 'ok' : 'fail');
+  document.getElementById('b').href = back;
+  if (r === 'ok') setTimeout(() => location.replace(back), 2500);
+</script>
+</body>
+</html>
