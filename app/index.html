@@ -128,6 +128,9 @@
   .fam button.sec{background:var(--brand-soft);color:var(--brand)}
   .tok{direction:ltr;font-family:monospace;font-size:12px;word-break:break-all;background:#fafbfd;border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}
   .steps{padding-inline-start:20px;margin:6px 0;font-size:14px;line-height:1.7}
+  .wiz>li{margin-bottom:12px}.wiz .hint{font-size:12.5px;color:var(--muted,#6b7a7a);margin-top:4px}.wiz .sub2{font-size:13px;margin:4px 0 8px}
+  .wiz>li.done>b::after{content:" ✓";color:var(--brand)}
+  .btnlink{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600}
   .owners .chip{flex:1;text-align:center}
   body{padding-top:env(safe-area-inset-top)}
 
@@ -292,17 +295,27 @@
         <div id="fmail"></div>
         <button id="fgmail">חיבור ה-Gmail שלי</button>
       </div>
-      <div class="card"><h2>חיבור הטלפון הזה</h2>
-        <div class="sub">כדי שקבלות מסמס ייכנסו אוטומטית מהטלפון הזה</div>
+      <div class="card" id="phonecard"><h2>קבלות מ-SMS בטלפון הזה</h2>
+        <div class="sub">קבלות שמגיעות בהודעה (רמי לוי, חשבוניות, אישורי תשלום) נכנסות לבד. רק הודעות שנראות כמו קבלה יוצאות מהטלפון.</div>
         <div id="fsources"></div>
-        <button id="fconnect">חיבור טלפון</button>
-        <div id="ftoken"></div>
+        <div id="ph-ios">
+          <ol class="steps wiz">
+            <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint">נפתח במסך "קיצורים" ← "הוספת קיצור".</div></li>
+            <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="hint">הקיצור ייפתח ויבקש אישור אחד – ואז חוזרים לכאן לבד.</div></li>
+            <li id="ph3"><b>הפעלה אוטומטית (פעם אחת)</b><div class="hint">אפל לא מאפשרת לאפליקציות ליצור את זה בעצמן – זה הצעד היחיד שעושים ידנית:</div>
+              <ol class="steps sub2"><li>קיצורים ← לשונית <b>אוטומציה</b> ← <b>+</b> (אוטומציה חדשה)</li><li>בוחרים <b>הודעה</b> ← בלי שולח ובלי תוכן ← מסמנים <b>הפעלה מיידית</b> ← הבא</li><li>בוחרים את הקיצור <b>OBILI</b> ← סיום</li></ol>
+              <button class="sec" id="phauto">פתיחת קיצורים</button></li>
+          </ol>
+        </div>
+        <div id="ph-other" style="display:none">
+          <button id="fconnect2">חיבור טלפון</button>
+          <div id="ftoken"></div>
+        </div>
       </div>
       <div class="card" id="guide-ios"><h2>הגדרה באייפון</h2>
         <ol class="steps">
           <li><b>אפליקציה במסך הבית:</b> אחרי שנכנסתם כאן ב-Safari ← כפתור השיתוף (ריבוע עם חץ) ← "הוספה למסך הבית". האפליקציה תיפתח כבר מחוברת ותישאר מחוברת.</li>
-          <li><b>קבלות מ-SMS:</b> "חיבור טלפון" למעלה ← מעתיקים את המפתח ← מתקינים את הקיצור <span class="shortcutlink">(יתווסף בקרוב)</span> ומדביקים כשהוא שואל.</li>
-          <li><b>אוטומציה:</b> קיצורים ← אוטומציה ← + ← "הודעה" ← בלי תנאי (או "מכילה" http) ← "הפעלה מיידית" ← פעולה: הפעלת הקיצור "קבלות" עם "קלט הקיצור" ← לכבות "הודעה בעת הפעלה".</li>
+          <li><b>קבלות מ-SMS:</b> בכרטיס "קבלות מ-SMS" למעלה – 3 צעדים: התקנת הקיצור, חיבור, והפעלה אוטומטית.</li>
           <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה", ובכפתור ה-+ גם מהגלריה או הקלדה ידנית.</li>
           <li><b>פעם בחודש:</b> מורידים את דף הפירוט מאפליקציית האשראי ומעלים ב"רכישות".</li>
         </ol>
@@ -560,15 +573,39 @@ $('fshare').onclick = async () => {
   const t = 'הצטרפות למעקב ההוצאות של ' + ME.household.name + ':\n' + location.origin + location.pathname + '\nקוד משפחתי: ' + ME.household.join_code;
   try { await navigator.clipboard.writeText(t); $('fshare').textContent = 'הועתק ✓'; } catch (e) { prompt('העתיקו:', t); }
 };
-$('fconnect').onclick = async () => {
-  const label = (ME.me.name || '') + ' – ' + (/iPhone|iPad/.test(navigator.userAgent) ? 'אייפון' : /Android/.test(navigator.userAgent) ? 'אנדרואיד' : 'מכשיר');
+// ===== חיבור הטלפון לקבלות SMS =====
+// אייפון: הקיצור OBILI מקבל את המפתח ישירות מהאפליקציה (shortcuts://run-shortcut) ושומר אותו – המשתמש לא רואה ולא מדביק מפתח.
+// אפל לא מאפשרת ליצור אוטומציה מאפליקציה, ולכן רק הצעד האחרון ידני (עם הסבר).
+const SHORTCUT_URL = './OBILI.shortcut';
+$('phinstall').href = SHORTCUT_URL;
+$('ph-ios').style.display = IOS ? '' : 'none'; $('ph-other').style.display = IOS ? 'none' : '';
+$('phinstall').addEventListener('click', () => { try { localStorage.setItem('ph_installed', '1'); } catch (e) {} $('ph1').classList.add('done'); });
+try { if (localStorage.getItem('ph_installed')) $('ph1').classList.add('done'); if (localStorage.getItem('ph_linked')) $('ph2').classList.add('done'); } catch (e) {}
+async function newSourceKey() {
+  const label = (ME.me.name || '') + ' – ' + (IOS ? 'אייפון' : /Android/.test(navigator.userAgent) ? 'אנדרואיד' : 'מכשיר');
   const { data, error } = await SB.rpc('hh_register_source', { p_kind: /Android/.test(navigator.userAgent) ? 'android_sms' : 'ios_shortcut', p_label: label });
-  if (error) { $('ftoken').innerHTML = '<div class="err">' + esc(error.message) + '</div>'; return; }
+  if (error) { toast('החיבור לא הצליח: ' + error.message, 4000, true); return null; }
+  return data;
+}
+$('fconnect').onclick = async () => {
+  const key = await newSourceKey(); if (!key) return;
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('OBILI') + '&input=text&text=' + encodeURIComponent('OBILI-KEY:' + key);
+};
+$('phauto').onclick = () => { location.href = 'shortcuts://'; };
+$('fconnect2').onclick = async () => {
+  const data = await newSourceKey(); if (!data) return;
   $('ftoken').innerHTML = '<div class="sub" style="margin-top:10px">מפתח החיבור של הטלפון הזה (מוצג פעם אחת):</div><div class="tok">' + esc(data) + '</div>' +
-    '<button class="sec" id="tokcopy">העתקת המפתח</button>' +
-    '<ol class="steps"><li>מתקינים את קיצור "קבלות" (קישור יופיע כאן)</li><li>כשהקיצור שואל – מדביקים את המפתח</li><li>קיצורים ← אוטומציה ← "כשמתקבלת הודעה" ← הפעלה מיידית ← מפעיל את "קבלות"</li></ol>';
+    '<button class="sec" id="tokcopy">העתקת המפתח</button>';
   $('tokcopy').onclick = async () => { try { await navigator.clipboard.writeText(data); $('tokcopy').textContent = 'הועתק ✓'; } catch (e) {} };
 };
+// חזרה מהקיצור אחרי חיבור מוצלח
+(() => { const q = new URLSearchParams(location.search); if (!q.get('linked')) return;
+  history.replaceState(null, '', location.pathname);
+  try { localStorage.setItem('ph_linked', '1'); localStorage.setItem('ph_installed', '1'); } catch (e) {}
+  $('ph1').classList.add('done'); $('ph2').classList.add('done');
+  setTimeout(() => { toast('✓ הטלפון חובר – נשאר רק צעד 3: הפעלה אוטומטית', 5000);
+    const t = document.querySelector('#tabs [data-v="fam"]'); if (t) t.click();
+    setTimeout(() => $('ph3').scrollIntoView({ behavior: 'smooth', block: 'center' }), 400); }, 1500); })();
 // ===== חיבור Gmail ישיר (גנרי לכל משתמש, אייפון ואנדרואיד) =====
 let MAIL = [];
 async function connectGmail() {
