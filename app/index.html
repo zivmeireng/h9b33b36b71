@@ -52,6 +52,15 @@
   /* category rows */
   .rows .r{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
   .rows .r:last-child{border-bottom:0}
+  .vst{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px;font-weight:700}
+  .vst small{font-weight:500;color:var(--muted,#6b7a7a)}
+  .vit{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .vit .m{font-size:12.5px;color:var(--muted,#6b7a7a)}
+  .vit .b{font-weight:700;text-align:left}.vit .b.unk{font-weight:500;color:#b26a00;font-size:13px}.vit .b.zero{color:var(--muted,#999);font-weight:500}
+  .vit .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .vit .acts a,.vit .acts button{font-size:12.5px;padding:4px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:inherit;text-decoration:none;width:auto;margin:0}
+  .vit .ed{grid-column:1/-1;display:none;gap:6px;margin-top:6px}.vit .ed.on{display:flex}.vit .ed input{flex:1;margin:0}.vit .ed button{width:auto;margin:0;padding:6px 12px}
+
   .rows .name{display:flex;align-items:center;gap:8px;font-weight:500}
   .dot{width:10px;height:10px;border-radius:50%;flex:none}
   .rows .amt{font-weight:600}
@@ -243,6 +252,7 @@
         <div class="kpi"><div class="v" id="k-avg"></div><div class="l">ממוצע לרכישה</div></div>
         <div class="kpi"><div class="v" id="k-year"></div><div class="l">מתחילת השנה</div></div>
       </div>
+      <div class="card" id="vcard" style="display:none"><h2>שוברים ותווים <small>לחיצה לפירוט</small></h2><div class="rows" id="vsum"></div></div>
       <div class="card"><h2>12 החודשים האחרונים <small>לחיצה על עמודה בוחרת חודש</small></h2><div class="bars" id="bars"></div></div>
       <div class="card"><h2>לפי קטגוריה <small>לחיצה לפירוט</small></h2><div class="rows" id="cats"></div></div>
       <div class="card"><h2>איפה הוצאתי הכי הרבה <small>לחיצה לפירוט</small></h2><div class="rows" id="merch"></div></div>
@@ -372,6 +382,20 @@
     <div class="msum" id="m-sum"></div>
   </div>
   <div class="btns"><button class="b-save" id="m-save">הוספה</button><button class="b-cancel" id="m-x">ביטול</button></div>
+</div></div>
+<div class="modal" id="vm"><div class="sheet tall">
+  <h3>שוברים ותווים</h3>
+  <div class="hint" id="vhint"></div>
+  <div id="vlist"></div>
+  <div class="btns"><button class="b-more" id="vadd">+ הוספת שובר / גיפט קארד</button></div>
+  <div id="vform" style="display:none">
+    <label>איפה מממשים</label><input id="vf-s" placeholder="למשל: רמי לוי, BuyMe, טבע נאות">
+    <div class="row2"><div><label>יתרה (₪)</label><input id="vf-b" type="number" step="0.01" inputmode="decimal"></div><div><label>בתוקף עד</label><input id="vf-e" type="date"></div></div>
+    <label>מספר / קוד <span style="opacity:.7">(לא חובה)</span></label><input id="vf-c" dir="ltr">
+    <label>קישור לשובר <span style="opacity:.7">(לא חובה)</span></label><input id="vf-u" dir="ltr" placeholder="https://">
+    <div class="btns"><button class="b-save" id="vf-save">שמירה</button></div>
+  </div>
+  <div class="btns"><button class="b-cancel" id="vx">סגירה</button></div>
 </div></div>
 <button class="fab" id="scanbtn" style="display:none">📷 סריקת קבלה</button>
 <input type="file" id="scanfile" accept="image/*" capture="environment" multiple style="display:none">
@@ -573,6 +597,72 @@ $('fshare').onclick = async () => {
   const t = 'הצטרפות למעקב ההוצאות של ' + ME.household.name + ':\n' + location.origin + location.pathname + '\nקוד משפחתי: ' + ME.household.join_code;
   try { await navigator.clipboard.writeText(t); $('fshare').textContent = 'הועתק ✓'; } catch (e) { prompt('העתיקו:', t); }
 };
+
+// ===== שוברים ותווים (ארנק) =====
+// תווים שנקנו (אשמורת, BuyMe…) נכנסים לבד מהמיילים; קבלה ששולם בה בתווים מורידה מהיתרה; יתרה שלא ידועה – בודקים פעם אחת ומעדכנים.
+let VOUCH = null;
+async function loadVouchers() {
+  const { data, error } = await SB.rpc('hh_vouchers'); if (error || !data) return;
+  VOUCH = data; renderVouchers();
+}
+const vbal = v => v.balance == null ? null : Number(v.balance);
+function renderVouchers() {
+  const it = (VOUCH && VOUCH.items) || [];
+  $('vcard').style.display = it.length ? '' : 'none';
+  const by = {};
+  it.forEach(v => { const k = v.store; (by[k] = by[k] || { known: 0, unk: 0, n: 0 }); const b = vbal(v); if (b == null) by[k].unk++; else by[k].known += b; if (b == null || b > 0) by[k].n++; });
+  const stores = Object.keys(by).sort((a, b) => by[b].known - by[a].known);
+  $('vsum').innerHTML = stores.map(k => '<div class="r vopen"><div class="name">' + esc(k) + '</div><div class="amt">' + ils2(by[k].known) + '</div>' +
+    '<div class="meta" style="grid-column:1/-1;font-size:12.5px;opacity:.75">' + (by[k].unk ? (by[k].unk === 1 ? 'תו אחד' : by[k].unk + ' תווים') + ' עם יתרה לא ידועה – לחצו לבדיקה' : (by[k].n === 1 ? 'תו פעיל אחד' : by[k].n + ' תווים פעילים')) + '</div></div>').join('') +
+    (VOUCH.saved > 0 ? '<div class="meta" style="font-size:12.5px;opacity:.75;padding-top:6px">חסכתם ' + ils2(VOUCH.saved) + ' בקניית התווים בהנחה</div>' : '');
+  if ($('vm').classList.contains('on')) renderVList();
+}
+function renderVList() {
+  const it = (VOUCH && VOUCH.items) || [];
+  const groups = {}; it.forEach(v => (groups[v.store] = groups[v.store] || []).push(v));
+  const unk = it.filter(v => v.balance == null).length;
+  $('vhint').innerHTML = unk ? 'ל-' + unk + ' תווים אין יתרה ידועה (נקנו לפני שהמערכת עקבה אחריהם). פותחים את התו בקישור, בודקים כמה נשאר ומעדכנים – מכאן והלאה זה מתעדכן לבד מהקבלות.' +
+    (it.some(v => /mltp\.co\.il/.test(v.url || '')) ? ' <a href="https://mycards.mltp.co.il" target="_blank">כל תווי מולטיפס במקום אחד ←</a>' : '') : 'היתרות מתעדכנות לבד: קבלה ששולם בה בתווים מורידה מהיתרה.';
+  $('vlist').innerHTML = Object.keys(groups).map(k => {
+    const g = groups[k], tot = g.reduce((a, v) => a + (vbal(v) || 0), 0);
+    return '<div class="vst"><span>' + esc(k) + '</span><small>יתרה ידועה ' + ils2(tot) + '</small></div>' + g.map(v => {
+      const b = vbal(v);
+      const meta = [v.code ? 'מס׳ ' + esc(v.code) : '', 'שווי ' + ils2(Number(v.face)), v.bought ? 'נקנה ' + esc(String(v.bought).slice(8, 10) + '/' + String(v.bought).slice(5, 7) + '/' + String(v.bought).slice(2, 4)) : '',
+        v.expires ? 'בתוקף עד ' + esc(String(v.expires).split('-').reverse().join('/')) : '', v.used > 0 ? 'מומש ' + ils2(Number(v.used)) : ''].filter(Boolean).join(' · ');
+      return '<div class="vit" data-id="' + esc(v.id) + '"><div>' + meta.replace(/^(.*?)( · |$)/, '<b>$1</b>$2') + '</div>' +
+        '<div class="b ' + (b == null ? 'unk' : b <= 0 ? 'zero' : '') + '">' + (b == null ? 'לא נבדק' : b <= 0 ? 'נוצל' : ils2(b)) + '</div>' +
+        '<div class="acts">' + (v.url ? '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">פתיחת התו</a>' : '') + '<button class="ved">עדכון יתרה</button><button class="vdel">מחיקה</button></div>' +
+        '<div class="ed"><input type="number" step="0.01" inputmode="decimal" placeholder="כמה נשאר בתו (₪)" value="' + (b == null ? '' : b) + '"><button class="vsave">שמירה</button></div></div>';
+    }).join('');
+  }).join('') || '<div class="sub">אין עדיין שוברים. תווים שנקנים במייל נכנסים לבד, ואפשר להוסיף גם ידנית.</div>';
+}
+$('vcard').addEventListener('click', () => { $('vm').classList.add('on'); renderVList(); });
+$('vx').onclick = () => { $('vm').classList.remove('on'); $('vform').style.display = 'none'; };
+$('vadd').onclick = () => { $('vform').style.display = ''; $('vf-s').focus(); };
+$('vlist').addEventListener('click', async e => {
+  const row = e.target.closest('.vit'); if (!row) return;
+  const v = VOUCH.items.find(x => x.id === row.dataset.id); if (!v) return;
+  if (e.target.closest('.ved')) { row.querySelector('.ed').classList.toggle('on'); row.querySelector('.ed input').focus(); }
+  if (e.target.closest('.vsave')) {
+    const val = row.querySelector('.ed input').value; if (val === '') return;
+    const { error } = await SB.rpc('hh_voucher_save', { p_id: v.id, p_store: v.store, p_balance: Number(val) });
+    if (error) return toast('לא נשמר: ' + error.message, 3500, true);
+    toast('✓ היתרה עודכנה'); loadVouchers();
+  }
+  if (e.target.closest('.vdel')) {
+    if (!confirm('למחוק את השובר' + (v.code ? ' ' + v.code : '') + ' של ' + v.store + '?')) return;
+    await SB.rpc('hh_voucher_delete', { p_id: v.id }); loadVouchers();
+  }
+});
+$('vf-save').onclick = async () => {
+  const store = $('vf-s').value.trim(), bal = $('vf-b').value;
+  if (!store || bal === '') return toast('צריך שם ויתרה', 2500, true);
+  const { error } = await SB.rpc('hh_voucher_save', { p_id: null, p_store: store, p_balance: Number(bal), p_code: $('vf-c').value || null, p_face: Number(bal),
+    p_expires: $('vf-e').value || null, p_url: $('vf-u').value || null });
+  if (error) return toast('לא נשמר: ' + error.message, 3500, true);
+  ['vf-s', 'vf-b', 'vf-c', 'vf-u', 'vf-e'].forEach(i => $(i).value = ''); $('vform').style.display = 'none';
+  toast('✓ השובר נוסף'); loadVouchers();
+};
 // ===== חיבור הטלפון לקבלות SMS =====
 // אייפון: הקיצור OBILI מקבל את המפתח ישירות מהאפליקציה (shortcuts://run-shortcut) ושומר אותו – המשתמש לא רואה ולא מדביק מפתח.
 // אפל לא מאפשרת ליצור אוטומציה מאפליקציה, ולכן רק הצעד האחרון ידני (עם הסבר).
@@ -690,6 +780,7 @@ function show(v, isBack) {
 }
 
 function render() {
+  if (!render.v) { render.v = 1; setTimeout(() => loadVouchers().catch(() => {}), 300); }
   const M = months[cur];
   $('mlabel').textContent = mName(M);
   $('prev').disabled = cur === 0; $('next').disabled = cur === months.length - 1;
