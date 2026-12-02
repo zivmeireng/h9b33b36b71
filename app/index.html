@@ -52,14 +52,28 @@
   /* category rows */
   .rows .r{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
   .rows .r:last-child{border-bottom:0}
-  .vst{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px;font-weight:700}
-  .vst small{font-weight:500;color:var(--muted,#6b7a7a)}
-  .vit{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
-  .vit .m{font-size:12.5px;color:var(--muted,#6b7a7a)}
-  .vit .b{font-weight:700;text-align:left}.vit .b.unk{font-weight:500;color:#b26a00;font-size:13px}.vit .b.zero{color:var(--muted,#999);font-weight:500}
-  .vit .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-  .vit .acts a,.vit .acts button{font-size:12.5px;padding:4px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:inherit;text-decoration:none;width:auto;margin:0}
-  .vit .ed{grid-column:1/-1;display:none;gap:6px;margin-top:6px}.vit .ed.on{display:flex}.vit .ed input{flex:1;margin:0}.vit .ed button{width:auto;margin:0;padding:6px 12px}
+  .wallet-entry{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .we-t{font-weight:700;font-size:16px}.we-s{font-size:12.5px;opacity:.7;margin-top:2px}.we-r{text-align:left}.we-b{font-weight:800;font-size:20px}.we-go{font-size:12.5px;color:var(--brand);font-weight:600}
+  .wst{display:flex;justify-content:space-between;align-items:baseline;margin:18px 6px 8px;font-weight:700;font-size:15px}.wst small{font-weight:500;opacity:.7}
+  .vc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .vc .t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .vc .bal{font-weight:800;font-size:20px;white-space:nowrap}.vc .bal.unk{font-size:14px;color:#b26a00;font-weight:600}
+  .vc .of{font-size:12.5px;opacity:.65;margin-top:2px}
+  .vc .vbar{height:6px;border-radius:4px;background:#eef2f1;margin:10px 0 8px;overflow:hidden}.vc .vbar i{display:block;height:100%;background:var(--brand);border-radius:4px}
+  .vc .code{direction:ltr;font-family:ui-monospace,monospace;font-size:13px;background:#f6f8f8;border-radius:8px;padding:4px 8px;display:inline-block}
+  .vc .meta{font-size:12.5px;opacity:.75;margin-top:6px;line-height:1.6}
+  .vc .exp.soon{color:#c0392b;font-weight:600;opacity:1}
+  .vc .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .vc .acts a,.vc .acts button{font-size:13px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit;text-decoration:none;width:auto;margin:0;font-weight:500}
+  .vc .acts .pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .vc .ed{display:none;gap:6px;margin-top:8px}.vc .ed.on{display:flex}.vc .ed input{flex:1;margin:0}.vc .ed button{width:auto;margin:0;padding:6px 14px}
+  .vc .uses{display:none;margin-top:8px;font-size:12.5px;border-top:1px dashed var(--line);padding-top:6px}.vc .uses.on{display:block}
+  .vc .uses div{display:flex;justify-content:space-between;padding:3px 0}
+  .vc.used{opacity:.65;padding:10px 14px}.vc.used .bal{font-size:14px;font-weight:600}
+  .wadd,.wused-t{display:block;width:100%;padding:13px;border-radius:14px;font-size:15px;font-weight:600;margin:8px 0;border:0;cursor:pointer}
+  .wused-t{background:#fff;border:1px solid var(--line);color:inherit;font-weight:500}
+  body.noscroll{overflow:hidden}
+  .modal{overscroll-behavior:contain}.sheet.tall{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
   .rows .name{display:flex;align-items:center;gap:8px;font-weight:500}
   .dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -252,7 +266,7 @@
         <div class="kpi"><div class="v" id="k-avg"></div><div class="l">ממוצע לרכישה</div></div>
         <div class="kpi"><div class="v" id="k-year"></div><div class="l">מתחילת השנה</div></div>
       </div>
-      <div class="card" id="vcard" style="display:none"><h2>שוברים ותווים <small>לחיצה לפירוט</small></h2><div class="rows" id="vsum"></div></div>
+      <div class="card wallet-entry" id="vcard" style="display:none"><div class="we-l"><div class="we-t">🎟️ שוברים ותווים</div><div class="we-s" id="vsub"></div></div><div class="we-r"><div class="we-b" id="vtot"></div><div class="we-go">לארנק ←</div></div></div>
       <div class="card"><h2>12 החודשים האחרונים <small>לחיצה על עמודה בוחרת חודש</small></h2><div class="bars" id="bars"></div></div>
       <div class="card"><h2>לפי קטגוריה <small>לחיצה לפירוט</small></h2><div class="rows" id="cats"></div></div>
       <div class="card"><h2>איפה הוצאתי הכי הרבה <small>לחיצה לפירוט</small></h2><div class="rows" id="merch"></div></div>
@@ -264,6 +278,24 @@
       <div class="card hero"><div class="label" id="dlabel"></div><div class="big" id="dtotal"></div><div class="row" id="dmeta"></div></div>
       <div class="card" id="dmerch-card"><h2>לפי עסק <small>לחיצה לפירוט</small></h2><div class="rows" id="dmerch"></div></div>
       <div class="card"><h2>רכישות <small>לחיצה פותחת מוצרים</small></h2><div id="dlistp"></div></div>
+    </section>
+
+    <section class="view" id="v-wallet">
+      <div class="crumb"><button id="wback">→ חזרה</button><b>ארנק שוברים ותווים</b></div>
+      <div class="card hero"><div class="label">יתרה זמינה בשוברים</div><div class="big" id="wtotal"></div><div class="row" id="wmeta"></div></div>
+      <div class="banner" id="wexp" style="display:none"></div>
+      <div id="wact"></div>
+      <button class="b-more wadd" id="vadd">+ הוספת שובר / גיפט קארד</button>
+      <div class="card" id="vform" style="display:none"><h2>שובר חדש</h2>
+        <label>איפה מממשים</label><input id="vf-s" placeholder="למשל: רמי לוי, BuyMe, טבע נאות">
+        <div class="row2"><div><label>יתרה (₪)</label><input id="vf-b" type="number" step="0.01" inputmode="decimal"></div><div><label>בתוקף עד</label><input id="vf-e" type="date"></div></div>
+        <label>מספר / קוד <span style="opacity:.7">(לא חובה)</span></label><input id="vf-c" dir="ltr">
+        <label>קישור לשובר <span style="opacity:.7">(לא חובה)</span></label><input id="vf-u" dir="ltr" placeholder="https://">
+        <div class="btns"><button class="b-save" id="vf-save">שמירה</button><button class="b-cancel" id="vf-x">ביטול</button></div>
+      </div>
+      <button class="sec wused-t" id="wusedt"></button>
+      <div id="wused" style="display:none"></div>
+      <div class="sub" style="margin:14px 4px 30px;opacity:.75">שוברים שנקנים או מתקבלים במייל וב-SMS נכנסים לכאן לבד, וכל קבלה ששולמה בשובר מורידה מהיתרה.</div>
     </section>
 
     <!-- רכישות -->
@@ -382,20 +414,6 @@
     <div class="msum" id="m-sum"></div>
   </div>
   <div class="btns"><button class="b-save" id="m-save">הוספה</button><button class="b-cancel" id="m-x">ביטול</button></div>
-</div></div>
-<div class="modal" id="vm"><div class="sheet tall">
-  <h3>שוברים ותווים</h3>
-  <div class="hint" id="vhint"></div>
-  <div id="vlist"></div>
-  <div class="btns"><button class="b-more" id="vadd">+ הוספת שובר / גיפט קארד</button></div>
-  <div id="vform" style="display:none">
-    <label>איפה מממשים</label><input id="vf-s" placeholder="למשל: רמי לוי, BuyMe, טבע נאות">
-    <div class="row2"><div><label>יתרה (₪)</label><input id="vf-b" type="number" step="0.01" inputmode="decimal"></div><div><label>בתוקף עד</label><input id="vf-e" type="date"></div></div>
-    <label>מספר / קוד <span style="opacity:.7">(לא חובה)</span></label><input id="vf-c" dir="ltr">
-    <label>קישור לשובר <span style="opacity:.7">(לא חובה)</span></label><input id="vf-u" dir="ltr" placeholder="https://">
-    <div class="btns"><button class="b-save" id="vf-save">שמירה</button></div>
-  </div>
-  <div class="btns"><button class="b-cancel" id="vx">סגירה</button></div>
 </div></div>
 <button class="fab" id="scanbtn" style="display:none">📷 סריקת קבלה</button>
 <input type="file" id="scanfile" accept="image/*" capture="environment" multiple style="display:none">
@@ -598,51 +616,70 @@ $('fshare').onclick = async () => {
   try { await navigator.clipboard.writeText(t); $('fshare').textContent = 'הועתק ✓'; } catch (e) { prompt('העתיקו:', t); }
 };
 
-// ===== שוברים ותווים (ארנק) =====
-// תווים שנקנו (אשמורת, BuyMe…) נכנסים לבד מהמיילים; קבלה ששולם בה בתווים מורידה מהיתרה; יתרה שלא ידועה – בודקים פעם אחת ומעדכנים.
+// ===== שוברים ותווים (ארנק) – עמוד משלו =====
+// תווים שנקנו (אשמורת, BuyMe…) נכנסים לבד מהמיילים וה-SMS; קבלה ששולם בה בשובר מורידה מהיתרה.
 let VOUCH = null;
 async function loadVouchers() {
   const { data, error } = await SB.rpc('hh_vouchers'); if (error || !data) return;
-  VOUCH = data; renderVouchers();
+  VOUCH = data; renderVouchers(); if ($('v-wallet').classList.contains('on')) renderWallet();
 }
 const vbal = v => v.balance == null ? null : Number(v.balance);
+const dmy = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '';
+const daysTo = d => d ? Math.round((new Date(d) - new Date()) / 864e5) : null;
 function renderVouchers() {
   const it = (VOUCH && VOUCH.items) || [];
   $('vcard').style.display = it.length ? '' : 'none';
-  const by = {};
-  it.forEach(v => { const k = v.store; (by[k] = by[k] || { known: 0, unk: 0, n: 0 }); const b = vbal(v); if (b == null) by[k].unk++; else by[k].known += b; if (b == null || b > 0) by[k].n++; });
-  const stores = Object.keys(by).sort((a, b) => by[b].known - by[a].known);
-  $('vsum').innerHTML = stores.map(k => '<div class="r vopen"><div class="name">' + esc(k) + '</div><div class="amt">' + ils2(by[k].known) + '</div>' +
-    '<div class="meta" style="grid-column:1/-1;font-size:12.5px;opacity:.75">' + (by[k].unk ? (by[k].unk === 1 ? 'תו אחד' : by[k].unk + ' תווים') + ' עם יתרה לא ידועה – לחצו לבדיקה' : (by[k].n === 1 ? 'תו פעיל אחד' : by[k].n + ' תווים פעילים')) + '</div></div>').join('') +
-    (VOUCH.saved > 0 ? '<div class="meta" style="font-size:12.5px;opacity:.75;padding-top:6px">חסכתם ' + ils2(VOUCH.saved) + ' בקניית התווים בהנחה</div>' : '');
-  if ($('vm').classList.contains('on')) renderVList();
+  const act = it.filter(v => vbal(v) == null || vbal(v) > 0);
+  $('vtot').textContent = ils2(act.reduce((a, v) => a + (vbal(v) || 0), 0));
+  const stores = [...new Set(act.map(v => v.store))];
+  $('vsub').textContent = act.length ? (act.length === 1 ? 'שובר פעיל אחד' : act.length + ' שוברים פעילים') + ' · ' + stores.join(', ') : 'אין כרגע שוברים פעילים';
 }
-function renderVList() {
+function vCard(v) {
+  const b = vbal(v), face = Number(v.face) || 0, used = b != null && b <= 0;
+  const dt = daysTo(v.expires), soon = dt != null && dt <= 30 && dt >= 0;
+  const pct = b == null || !face ? 0 : Math.max(0, Math.min(100, b / face * 100));
+  if (used) return '<div class="vc used" data-id="' + esc(v.id) + '"><div class="t"><div><b>' + esc(v.store) + '</b>' + (v.code ? ' · <span class="code">' + esc(v.code) + '</span>' : '') +
+    '<div class="of">' + (v.note ? esc(v.note) : 'נוצל' + (v.uses && v.uses.length ? ' · ' + v.uses.length + ' מימושים' : '')) + ' · נקנה ' + dmy(v.bought) + '</div></div><div class="bal">' + ils2(face) + '</div></div></div>';
+  return '<div class="vc" data-id="' + esc(v.id) + '"><div class="t"><div><b>' + esc(v.store) + '</b><div class="of">' + (b == null ? 'שווי ' + ils2(face) : 'מתוך ' + ils2(face)) + '</div></div>' +
+    '<div class="bal' + (b == null ? ' unk' : '') + '">' + (b == null ? 'יתרה לא ידועה' : ils2(b)) + '</div></div>' +
+    (b != null ? '<div class="vbar"><i style="width:' + pct + '%"></i></div>' : '') +
+    (v.code ? '<span class="code">' + esc(v.code) + '</span>' : '') +
+    '<div class="meta">' + ['נקנה ' + dmy(v.bought) + (v.issuer && v.issuer !== 'ידני' ? ' ב' + esc(v.issuer) : ''),
+      v.expires ? '<span class="exp' + (soon ? ' soon' : '') + '">בתוקף עד ' + dmy(v.expires) + (soon ? ' (עוד ' + dt + ' ימים)' : '') + '</span>' : '',
+      v.uses && v.uses.length ? 'מומש ' + ils2(Number(v.used)) + ' ב-' + v.uses.length + ' קניות' : ''].filter(Boolean).join(' · ') + '</div>' +
+    '<div class="acts">' + (v.url ? '<a class="pri" href="' + esc(v.url) + '" target="_blank" rel="noopener">להצגה בקופה</a>' : '') +
+      (v.code ? '<button class="vcopy">העתקת קוד</button>' : '') + '<button class="ved">עדכון יתרה</button>' +
+      (v.uses && v.uses.length ? '<button class="vuse">מימושים</button>' : '') + '<button class="vdel">מחיקה</button></div>' +
+    '<div class="ed"><input type="number" step="0.01" inputmode="decimal" placeholder="כמה נשאר (₪)" value="' + (b == null ? '' : b) + '"><button class="vsave">שמירה</button></div>' +
+    '<div class="uses">' + (v.uses || []).map(u => '<div><span>' + dmy(u.date) + ' · ' + esc(u.merchant || '') + '</span><b>' + ils2(Number(u.amount)) + '</b></div>').join('') + '</div></div>';
+}
+function renderWallet() {
   const it = (VOUCH && VOUCH.items) || [];
-  const groups = {}; it.forEach(v => (groups[v.store] = groups[v.store] || []).push(v));
-  const unk = it.filter(v => v.balance == null).length;
-  $('vhint').innerHTML = unk ? 'ל-' + unk + ' תווים אין יתרה ידועה (נקנו לפני שהמערכת עקבה אחריהם). פותחים את התו בקישור, בודקים כמה נשאר ומעדכנים – מכאן והלאה זה מתעדכן לבד מהקבלות.' +
-    (it.some(v => /mltp\.co\.il/.test(v.url || '')) ? ' <a href="https://mycards.mltp.co.il" target="_blank">כל תווי מולטיפס במקום אחד ←</a>' : '') : 'היתרות מתעדכנות לבד: קבלה ששולם בה בתווים מורידה מהיתרה.';
-  $('vlist').innerHTML = Object.keys(groups).map(k => {
-    const g = groups[k], tot = g.reduce((a, v) => a + (vbal(v) || 0), 0);
-    return '<div class="vst"><span>' + esc(k) + '</span><small>יתרה ידועה ' + ils2(tot) + '</small></div>' + g.map(v => {
-      const b = vbal(v);
-      const meta = [v.code ? 'מס׳ ' + esc(v.code) : '', 'שווי ' + ils2(Number(v.face)), v.bought ? 'נקנה ' + esc(String(v.bought).slice(8, 10) + '/' + String(v.bought).slice(5, 7) + '/' + String(v.bought).slice(2, 4)) : '',
-        v.expires ? 'בתוקף עד ' + esc(String(v.expires).split('-').reverse().join('/')) : '', v.used > 0 ? 'מומש ' + ils2(Number(v.used)) : ''].filter(Boolean).join(' · ');
-      return '<div class="vit" data-id="' + esc(v.id) + '"><div>' + meta.replace(/^(.*?)( · |$)/, '<b>$1</b>$2') + '</div>' +
-        '<div class="b ' + (b == null ? 'unk' : b <= 0 ? 'zero' : '') + '">' + (b == null ? 'לא נבדק' : b <= 0 ? 'נוצל' : ils2(b)) + '</div>' +
-        '<div class="acts">' + (v.url ? '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">פתיחת התו</a>' : '') + '<button class="ved">עדכון יתרה</button><button class="vdel">מחיקה</button></div>' +
-        '<div class="ed"><input type="number" step="0.01" inputmode="decimal" placeholder="כמה נשאר בתו (₪)" value="' + (b == null ? '' : b) + '"><button class="vsave">שמירה</button></div></div>';
-    }).join('');
-  }).join('') || '<div class="sub">אין עדיין שוברים. תווים שנקנים במייל נכנסים לבד, ואפשר להוסיף גם ידנית.</div>';
+  const act = it.filter(v => vbal(v) == null || vbal(v) > 0), used = it.filter(v => vbal(v) != null && vbal(v) <= 0);
+  $('wtotal').textContent = ils2(act.reduce((a, v) => a + (vbal(v) || 0), 0));
+  const unk = act.filter(v => vbal(v) == null).length;
+  $('wmeta').innerHTML = '<span class="pill">' + act.length + ' פעילים</span>' + (VOUCH.saved > 0 ? '<span class="pill">חסכתם ' + ils2(VOUCH.saved) + ' בקנייה בהנחה</span>' : '') + (unk ? '<span class="pill">' + unk + ' בלי יתרה ידועה</span>' : '');
+  const soon = act.filter(v => { const d = daysTo(v.expires); return d != null && d >= 0 && d <= 30; });
+  $('wexp').style.display = soon.length ? '' : 'none';
+  $('wexp').textContent = soon.length ? '⏰ ' + soon.map(v => v.store + ' (' + ils2(vbal(v) || Number(v.face)) + ') פג ב-' + dmy(v.expires)).join(' · ') : '';
+  const groups = {}; act.forEach(v => (groups[v.store] = groups[v.store] || []).push(v));
+  $('wact').innerHTML = Object.keys(groups).map(k => '<div class="wst"><span>' + esc(k) + '</span><small>' + ils2(groups[k].reduce((a, v) => a + (vbal(v) || 0), 0)) + '</small></div>' + groups[k].map(vCard).join('')).join('') ||
+    '<div class="card"><div class="sub">אין כרגע שוברים פעילים. שוברים שנקנים במייל או ב-SMS ייכנסו לכאן לבד, ואפשר להוסיף גם ידנית.</div></div>';
+  $('wusedt').style.display = used.length ? '' : 'none';
+  $('wusedt').textContent = ($('wused').style.display === 'none' ? 'הצגת ' : 'הסתרת ') + used.length + ' שוברים שנוצלו';
+  $('wused').innerHTML = used.map(vCard).join('');
 }
-$('vcard').addEventListener('click', () => { $('vm').classList.add('on'); renderVList(); });
-$('vx').onclick = () => { $('vm').classList.remove('on'); $('vform').style.display = 'none'; };
-$('vadd').onclick = () => { $('vform').style.display = ''; $('vf-s').focus(); };
-$('vlist').addEventListener('click', async e => {
-  const row = e.target.closest('.vit'); if (!row) return;
+$('vcard').addEventListener('click', () => { show('wallet'); renderWallet(); });
+$('wback').onclick = () => goBack();
+$('wusedt').onclick = () => { $('wused').style.display = $('wused').style.display === 'none' ? '' : 'none'; renderWallet(); };
+$('vadd').onclick = () => { $('vform').style.display = ''; $('vadd').style.display = 'none'; $('vf-s').focus(); };
+$('vf-x').onclick = () => { $('vform').style.display = 'none'; $('vadd').style.display = ''; };
+$('v-wallet').addEventListener('click', async e => {
+  const row = e.target.closest('.vc'); if (!row || !VOUCH) return;
   const v = VOUCH.items.find(x => x.id === row.dataset.id); if (!v) return;
   if (e.target.closest('.ved')) { row.querySelector('.ed').classList.toggle('on'); row.querySelector('.ed input').focus(); }
+  if (e.target.closest('.vuse')) row.querySelector('.uses').classList.toggle('on');
+  if (e.target.closest('.vcopy')) { try { await navigator.clipboard.writeText(v.code); toast('✓ הקוד הועתק'); } catch (er) { prompt('הקוד:', v.code); } }
   if (e.target.closest('.vsave')) {
     const val = row.querySelector('.ed input').value; if (val === '') return;
     const { error } = await SB.rpc('hh_voucher_save', { p_id: v.id, p_store: v.store, p_balance: Number(val) });
@@ -660,9 +697,12 @@ $('vf-save').onclick = async () => {
   const { error } = await SB.rpc('hh_voucher_save', { p_id: null, p_store: store, p_balance: Number(bal), p_code: $('vf-c').value || null, p_face: Number(bal),
     p_expires: $('vf-e').value || null, p_url: $('vf-u').value || null });
   if (error) return toast('לא נשמר: ' + error.message, 3500, true);
-  ['vf-s', 'vf-b', 'vf-c', 'vf-u', 'vf-e'].forEach(i => $(i).value = ''); $('vform').style.display = 'none';
+  ['vf-s', 'vf-b', 'vf-c', 'vf-u', 'vf-e'].forEach(i => $(i).value = ''); $('vform').style.display = 'none'; $('vadd').style.display = '';
   toast('✓ השובר נוסף'); loadVouchers();
 };
+// חלון פתוח (כל ה-.modal באפליקציה) נועל את הגלילה של הדף שמאחוריו – אחרת באייפון הגלילה "בורחת" לרקע
+new MutationObserver(() => document.body.classList.toggle('noscroll', !!document.querySelector('.modal.on')))
+  .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
 // ===== חיבור הטלפון לקבלות SMS =====
 // אייפון: הקיצור OBILI מקבל את המפתח ישירות מהאפליקציה (shortcuts://run-shortcut) ושומר אותו – המשתמש לא רואה ולא מדביק מפתח.
 // אפל לא מאפשרת ליצור אוטומציה מאפליקציה, ולכן רק הצעד האחרון ידני (עם הסבר).
