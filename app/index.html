@@ -166,7 +166,10 @@
   .tok{direction:ltr;font-family:monospace;font-size:12px;word-break:break-all;background:#fafbfd;border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}
   .steps{padding-inline-start:20px;margin:6px 0;font-size:14px;line-height:1.7}
   .wiz>li{margin-bottom:12px}.wiz .hint{font-size:12.5px;color:var(--muted,#6b7a7a);margin-top:4px}.wiz .sub2{font-size:13px;margin:4px 0 8px}
-  .wiz>li.done>b::after{content:" ✓";color:var(--brand)}
+  .wiz>li.done>b::after{content:" ✓  ·  שוב";color:var(--brand);font-weight:400;font-size:12.5px}
+  .wiz>li.done>b{cursor:pointer}
+  .pherr{display:none;background:#fdecea;color:#a93226;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px}
+  .wizreset{display:block;text-align:center;font-size:12.5px;color:var(--muted,#6b7a7a);text-decoration:underline;margin-top:4px;background:none;border:0}
   .wiz>li.done .btnlink,.wiz>li.done>button,.wiz>li.done>.hint,.wiz>li.done>br{display:none}
   .phealth{margin-top:8px;font-size:13.5px}.phealth.bad{color:#c0392b;font-weight:600}
   .phbtns{display:flex;gap:8px;margin-top:10px}.phbtns button{flex:1;margin:0}
@@ -383,9 +386,10 @@
         <div id="ph-ios">
           <ol class="steps wiz">
             <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint">הקובץ יורד ונפתח ב"קיצורים" ← "הוספת קיצור". חוזרים בלחיצה על "◀ OBILI" למעלה.</div></li>
-            <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="hint">הקיצור ייפתח ויבקש אישור אחד. אחר כך חוזרים בלחיצה על "◀ OBILI" בפינה השמאלית העליונה.</div></li>
+            <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="pherr" id="ph2err">החיבור לא הושלם. אם הקיצור לא מותקן או נמחק – התקינו אותו קודם בצעד 1 ואז לחצו שוב "חיבור".</div><div class="hint">הקיצור ייפתח ויבקש אישור אחד. אחר כך חוזרים בלחיצה על "◀ OBILI" בפינה השמאלית העליונה.</div></li>
             <li id="ph3"><b>הפעלה אוטומטית (פעם אחת)</b><div class="hint">אפל לא מאפשרת לאפליקציות ליצור את זה בעצמן – זה הצעד היחיד שעושים ידנית:</div>
               <ol class="steps sub2"><li>קיצורים ← לשונית <b>אוטומציה</b> ← <b>+</b> (אוטומציה חדשה)</li><li>בוחרים <b>הודעה</b> ← בלי שולח ובלי תוכן ← מסמנים <b>הפעלה מיידית</b> ← הבא</li><li>בוחרים את הקיצור <b>OBILI</b> ← סיום</li></ol>
+          <button class="wizreset" id="phreset">משהו לא עובד? התחלה מחדש</button>
               <div class="phbtns"><button class="sec" id="phauto">פתיחת קיצורים</button><button id="phautook">סיימתי ✓</button></div></li>
           </ol>
         </div>
@@ -646,13 +650,18 @@ function renderFamily() {
   $('fmembers').innerHTML = (ME.members || []).map(m => '<div class="mem"><span>' + esc(m.name) + (m.role === 'owner' ? ' <span class="tag">מנהל</span>' : '') + '</span><span class="sub">' + (m.joined ? 'מחובר' : 'טרם הצטרף') + '</span></div>').join('');
   const phones = (ME.sources || []).filter(s => /ios_shortcut|android_sms/.test(s.kind) && s.last_seen_at);
   $('fsources').innerHTML = phones.map(s => '<div class="mem"><span>📱 ' + esc(s.label || 'טלפון') + '</span><span class="sub">✓ מחובר · ' + new Date(s.last_seen_at).toLocaleDateString('he-IL') + '</span></div>').join('');
-  if (IOS && phones.length) { try { localStorage.setItem('ph_installed', '1'); } catch (e) {} }
   // חזרה מהקיצור (◀ OBILI): אם הטלפון התחבר אחרי הלחיצה על "חיבור" – מסמנים לבד וממשיכים לצעד 3, בלי לסגור ולפתוח את האפליקציה
   let clicked = 0; try { clicked = +localStorage.getItem('ph_click') || 0; } catch (e) {}
   if (IOS && clicked && phones.some(s => new Date(s.last_seen_at).getTime() > clicked - 60000)) {
     try { localStorage.removeItem('ph_click'); localStorage.setItem('ph_linked', '1'); localStorage.setItem('ph_installed', '1'); } catch (e) {}
     $('ph1').classList.add('done'); $('ph2').classList.add('done'); phoneDone.open = true;
+    $('ph2err').style.display = 'none';
     setTimeout(() => { show('fam'); toast('✓ הטלפון חובר – נשאר רק צעד 3: הפעלה אוטומטית', 5000); setTimeout(() => $('ph3').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }, 300);
+  } else if (IOS && clicked && Date.now() - clicked > 4000) {
+    // חזרו לאפליקציה והחיבור לא הגיע לשרת – כנראה הקיצור לא מותקן / נמחק ("לא נמצא") או שלא אישרו
+    try { ['ph_click', 'ph_installed', 'ph_linked', 'ph_auto'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    phoneDone.open = true; $('ph1').classList.remove('done'); $('ph2').classList.remove('done'); $('ph2err').style.display = 'block';
+    setTimeout(() => { show('fam'); setTimeout(() => $('ph1').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }, 300);
   }
   phoneDone();
   const names = (ME.members || []).map(m => m.name);
@@ -836,8 +845,12 @@ new MutationObserver(() => document.body.classList.toggle('noscroll', !!document
 const SHORTCUT_URL = './OBILI.shortcut';
 $('phinstall').href = SHORTCUT_URL;
 $('ph-ios').style.display = IOS ? '' : 'none'; $('ph-other').style.display = IOS ? 'none' : '';
-$('phinstall').addEventListener('click', () => { try { localStorage.setItem('ph_installed', '1'); } catch (e) {} $('ph1').classList.add('done'); });
-try { if (localStorage.getItem('ph_installed')) $('ph1').classList.add('done'); if (localStorage.getItem('ph_linked')) $('ph2').classList.add('done'); } catch (e) {}
+// צעד שסומן ✓ – לחיצה על הכותרת פותחת אותו שוב (למשל אם הקיצור נמחק)
+['ph1', 'ph2', 'ph3'].forEach(id => $(id).querySelector('b').addEventListener('click', () => { if ($(id).classList.contains('done')) { $(id).classList.remove('done'); if (id === 'ph1') try { localStorage.removeItem('ph_installed'); } catch (e) {} } }));
+function phReset() { phoneDone.open = true; ['ph1', 'ph2', 'ph3'].forEach(i => $(i).classList.remove('done')); $('ph2err').style.display = 'none';
+  try { ['ph_linked', 'ph_auto', 'ph_installed', 'ph_click'].forEach(k => localStorage.removeItem(k)); } catch (e) {} phoneDone(); $('phonecard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+$('phreset').onclick = phReset;
+try { if (localStorage.getItem('ph_linked')) { $('ph1').classList.add('done'); $('ph2').classList.add('done'); } } catch (e) {}
 async function newSourceKey() {
   const label = (ME.me.name || '') + ' – ' + (IOS ? 'אייפון' : /Android/.test(navigator.userAgent) ? 'אנדרואיד' : 'מכשיר');
   const { data, error } = await SB.rpc('hh_register_source', { p_kind: /Android/.test(navigator.userAgent) ? 'android_sms' : 'ios_shortcut', p_label: label });
@@ -871,7 +884,7 @@ function phoneDone() {
     $('phealth').textContent = bad ? '⚠️ לא הגיע כלום מהטלפון ' + ago + '. אולי הקיצור נמחק או שהאוטומציה כבויה – "בדיקת חיבור" תראה מה קורה, ו"התקנה מחדש" מתקנת.' : '✓ מחובר – קשר אחרון עם הטלפון ' + ago + '.';
   }
 }
-$('phagain').onclick = () => { phoneDone.open = true; ['ph1', 'ph2'].forEach(i => $(i).classList.remove('done')); try { ['ph_linked', 'ph_auto'].forEach(k => localStorage.removeItem(k)); } catch (e) {} phoneDone(); };
+$('phagain').onclick = phReset;
 $('phautook').onclick = () => { try { localStorage.setItem('ph_auto', '1'); } catch (e) {} phoneDone.open = false; phoneDone(); toast('✓ הכול מוכן – קבלות מ-SMS ייכנסו לבד'); };
 // בדיקת חיבור: מריצה את הקיצור עם "OBILI-PING" – אם הוא קיים ומחובר תופיע התראה "החיבור תקין", ואם נמחק אייפון יגיד שלא נמצא
 $('phping').onclick = () => { location.href = 'shortcuts://run-shortcut?name=OBILI&input=text&text=OBILI-PING'; };
