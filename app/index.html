@@ -844,7 +844,7 @@ new MutationObserver(() => document.body.classList.toggle('noscroll', !!document
 // אפל לא מאפשרת ליצור אוטומציה מאפליקציה, ולכן רק הצעד האחרון ידני (עם הסבר).
 // קישור iCloud לקיצור נפתח ישר באפליקציית "קיצורים" (בלי מסך הקובץ השחור). עד שיש קישור – הקובץ נפתח בחלון נפרד
 // (target=_blank) כדי שהאפליקציה עצמה לא תיתקע על מסך הקובץ ולא יהיה צריך לסגור ולפתוח אותה.
-const SHORTCUT_ICLOUD = '';
+const SHORTCUT_ICLOUD = 'https://www.icloud.com/shortcuts/69623c43bd81453abba766b893c8725f';
 const SHORTCUT_URL = SHORTCUT_ICLOUD || new URL('./OBILI.shortcut', location.href).href;
 $('phinstall').href = SHORTCUT_URL;
 if (!SHORTCUT_ICLOUD) { $('phinstall').target = '_blank'; $('phinstall').rel = 'noopener'; }
