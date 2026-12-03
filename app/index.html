@@ -374,6 +374,8 @@
       <div class="card" id="phonecard"><h2>קבלות מ-SMS בטלפון הזה</h2>
         <div class="sub">קבלות שמגיעות בהודעה (רמי לוי, חשבוניות, אישורי תשלום) נכנסות לבד. רק הודעות שנראות כמו קבלה יוצאות מהטלפון.</div>
         <div id="fsources"></div>
+        <div id="ph-ok" style="display:none"><div class="sub" style="margin-top:8px">✓ הטלפון הזה מחובר. קבלות מ-SMS נכנסות לבד, ומקבלים התראה "הקבלה התקבלה ✓".</div>
+          <button class="sec" id="phagain">חיבור מחדש / הגדרה בטלפון אחר</button></div>
         <div id="ph-ios">
           <ol class="steps wiz">
             <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint">נפתח במסך "קיצורים" ← "הוספת קיצור".</div></li>
@@ -388,12 +390,12 @@
           <div id="ftoken"></div>
         </div>
       </div>
-      <div class="card" id="guide-ios"><h2>הגדרה באייפון</h2>
+      <div class="card" id="guide-ios"><h2>טיפים לאייפון</h2>
         <ol class="steps">
-          <li><b>אפליקציה במסך הבית:</b> אחרי שנכנסתם כאן ב-Safari ← כפתור השיתוף (ריבוע עם חץ) ← "הוספה למסך הבית". האפליקציה תיפתח כבר מחוברת ותישאר מחוברת.</li>
-          <li><b>קבלות מ-SMS:</b> בכרטיס "קבלות מ-SMS" למעלה – 3 צעדים: התקנת הקיצור, חיבור, והפעלה אוטומטית.</li>
+          <li><b>אפליקציה במסך הבית:</b> ב-Safari ← כפתור השיתוף (ריבוע עם חץ) ← "הוספה למסך הבית". רק משם אפשר לקבל התראות.</li>
+          <li><b>התראות:</b> בארנק השוברים ← "🔔 הפעלה".</li>
           <li><b>קבלות נייר:</b> כפתור "📷 סריקת קבלה", ובכפתור ה-+ גם מהגלריה או הקלדה ידנית.</li>
-          <li><b>פעם בחודש:</b> מורידים את דף הפירוט מאפליקציית האשראי ומעלים ב"רכישות".</li>
+          <li><b>פעם בחודש:</b> מורידים את דף הפירוט מאפליקציית האשראי ומעלים בכפתור ה-+.</li>
         </ol>
       </div>
       <div class="card" id="guide-android" style="display:none"><h2>הגדרה באנדרואיד</h2>
@@ -638,7 +640,10 @@ function renderFamily() {
   $('fname').textContent = ME.household.name;
   $('fcode').textContent = ME.household.join_code;
   $('fmembers').innerHTML = (ME.members || []).map(m => '<div class="mem"><span>' + esc(m.name) + (m.role === 'owner' ? ' <span class="tag">מנהל</span>' : '') + '</span><span class="sub">' + (m.joined ? 'מחובר' : 'טרם הצטרף') + '</span></div>').join('');
-  $('fsources').innerHTML = (ME.sources || []).map(s => '<div class="mem"><span>' + esc(s.label || s.kind) + '</span><span class="sub">' + (s.last_seen_at ? 'פעיל ' + new Date(s.last_seen_at).toLocaleDateString('he-IL') : 'עוד לא שלח') + '</span></div>').join('');
+  const phones = (ME.sources || []).filter(s => /ios_shortcut|android_sms/.test(s.kind) && s.last_seen_at);
+  $('fsources').innerHTML = phones.map(s => '<div class="mem"><span>📱 ' + esc(s.label || 'טלפון') + '</span><span class="sub">✓ מחובר · ' + new Date(s.last_seen_at).toLocaleDateString('he-IL') + '</span></div>').join('');
+  if (IOS && phones.length) { try { localStorage.setItem('ph_installed', '1'); } catch (e) {} }
+  phoneDone();
   const names = (ME.members || []).map(m => m.name);
   $('owners').innerHTML = names.length > 1 ? '<span class="chip" data-o="">כולם</span>' + names.map(n => '<span class="chip" data-o="' + esc(n) + '">' + esc(n) + '</span>').join('') : '';
   if (owner && !names.includes(owner)) owner = '';
@@ -837,11 +842,17 @@ $('fconnect2').onclick = async () => {
     '<button class="sec" id="tokcopy">העתקת המפתח</button>';
   $('tokcopy').onclick = async () => { try { await navigator.clipboard.writeText(data); $('tokcopy').textContent = 'הועתק ✓'; } catch (e) {} };
 };
+function phoneDone() {
+  let linked = false; try { linked = !!localStorage.getItem('ph_linked'); } catch (e) {}
+  if (!IOS) return;
+  $('ph-ok').style.display = linked ? '' : 'none'; $('ph-ios').style.display = linked && !phoneDone.open ? 'none' : '';
+}
+$('phagain').onclick = () => { phoneDone.open = true; $('ph-ios').style.display = ''; $('ph-ok').style.display = 'none'; };
 // חזרה מהקיצור אחרי חיבור מוצלח
 (() => { const q = new URLSearchParams(location.search); if (!q.get('linked')) return;
   history.replaceState(null, '', location.pathname);
   try { localStorage.setItem('ph_linked', '1'); localStorage.setItem('ph_installed', '1'); } catch (e) {}
-  $('ph1').classList.add('done'); $('ph2').classList.add('done');
+  $('ph1').classList.add('done'); $('ph2').classList.add('done'); phoneDone.open = true;
   setTimeout(() => { toast('✓ הטלפון חובר – נשאר רק צעד 3: הפעלה אוטומטית', 5000);
     const t = document.querySelector('#tabs [data-v="fam"]'); if (t) t.click();
     setTimeout(() => $('ph3').scrollIntoView({ behavior: 'smooth', block: 'center' }), 400); }, 1500); })();
