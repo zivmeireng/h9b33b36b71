@@ -167,6 +167,9 @@
   .steps{padding-inline-start:20px;margin:6px 0;font-size:14px;line-height:1.7}
   .wiz>li{margin-bottom:12px}.wiz .hint{font-size:12.5px;color:var(--muted,#6b7a7a);margin-top:4px}.wiz .sub2{font-size:13px;margin:4px 0 8px}
   .wiz>li.done>b::after{content:" ✓";color:var(--brand)}
+  .wiz>li.done .btnlink,.wiz>li.done>button,.wiz>li.done>.hint,.wiz>li.done>br{display:none}
+  .phealth{margin-top:8px;font-size:13.5px}.phealth.bad{color:#c0392b;font-weight:600}
+  .phbtns{display:flex;gap:8px;margin-top:10px}.phbtns button{flex:1;margin:0}
   .btnlink{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600}
   .owners .chip{flex:1;text-align:center}
   body{padding-top:env(safe-area-inset-top)}
@@ -374,15 +377,16 @@
       <div class="card" id="phonecard"><h2>קבלות מ-SMS בטלפון הזה</h2>
         <div class="sub">קבלות שמגיעות בהודעה (רמי לוי, חשבוניות, אישורי תשלום) נכנסות לבד. רק הודעות שנראות כמו קבלה יוצאות מהטלפון.</div>
         <div id="fsources"></div>
-        <div id="ph-ok" style="display:none"><div class="sub" style="margin-top:8px">✓ הטלפון הזה מחובר. קבלות מ-SMS נכנסות לבד, ומקבלים התראה "הקבלה התקבלה ✓".</div>
-          <button class="sec" id="phagain">חיבור מחדש / הגדרה בטלפון אחר</button></div>
+        <div id="ph-ok" style="display:none">
+          <div class="phealth" id="phealth">✓ הטלפון הזה מחובר וקבלות מ-SMS נכנסות לבד.</div>
+          <div class="phbtns"><button class="sec" id="phping">בדיקת חיבור</button><button class="sec" id="phagain">התקנה מחדש</button></div></div>
         <div id="ph-ios">
           <ol class="steps wiz">
             <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint">הקובץ יורד ונפתח ב"קיצורים" ← "הוספת קיצור". חוזרים בלחיצה על "◀ OBILI" למעלה.</div></li>
             <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="hint">הקיצור ייפתח ויבקש אישור אחד. אחר כך חוזרים בלחיצה על "◀ OBILI" בפינה השמאלית העליונה.</div></li>
             <li id="ph3"><b>הפעלה אוטומטית (פעם אחת)</b><div class="hint">אפל לא מאפשרת לאפליקציות ליצור את זה בעצמן – זה הצעד היחיד שעושים ידנית:</div>
               <ol class="steps sub2"><li>קיצורים ← לשונית <b>אוטומציה</b> ← <b>+</b> (אוטומציה חדשה)</li><li>בוחרים <b>הודעה</b> ← בלי שולח ובלי תוכן ← מסמנים <b>הפעלה מיידית</b> ← הבא</li><li>בוחרים את הקיצור <b>OBILI</b> ← סיום</li></ol>
-              <button class="sec" id="phauto">פתיחת קיצורים</button></li>
+              <div class="phbtns"><button class="sec" id="phauto">פתיחת קיצורים</button><button id="phautook">סיימתי ✓</button></div></li>
           </ol>
         </div>
         <div id="ph-other" style="display:none">
@@ -819,6 +823,8 @@ function syncBadge() {
   (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
 }
 // פתיחה מהתראה: ?v=wallet
+(() => { const q = new URLSearchParams(location.search); if (q.get('v') !== 'phone') return; history.replaceState(null, '', location.pathname);
+  setTimeout(() => { show('fam'); setTimeout(() => $('phonecard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }, 900); })();
 (() => { const q = new URLSearchParams(location.search); if (q.get('v') !== 'wallet') return; history.replaceState(null, '', location.pathname);
   const go = () => { if (VOUCH) { show('wallet'); renderWallet(); } else setTimeout(go, 400); }; setTimeout(go, 600); })();
 // חלון פתוח (כל ה-.modal באפליקציה) נועל את הגלילה של הדף שמאחוריו – אחרת באייפון הגלילה "בורחת" לרקע
@@ -851,11 +857,24 @@ $('fconnect2').onclick = async () => {
   $('tokcopy').onclick = async () => { try { await navigator.clipboard.writeText(data); $('tokcopy').textContent = 'הועתק ✓'; } catch (e) {} };
 };
 function phoneDone() {
-  let linked = false; try { linked = !!localStorage.getItem('ph_linked'); } catch (e) {}
+  let linked = false, auto = false; try { linked = !!localStorage.getItem('ph_linked'); auto = !!localStorage.getItem('ph_auto'); } catch (e) {}
   if (!IOS) return;
-  $('ph-ok').style.display = linked ? '' : 'none'; $('ph-ios').style.display = linked && !phoneDone.open ? 'none' : '';
+  const full = linked && auto;   // אחרי שלושת הצעדים – רק שורת מצב, בלי הכפתורים
+  $('ph-ok').style.display = full && !phoneDone.open ? '' : 'none'; $('ph-ios').style.display = full && !phoneDone.open ? 'none' : '';
+  if (linked) { $('ph1').classList.add('done'); $('ph2').classList.add('done'); }
+  // בריאות: הקיצור רץ בכל הודעה נכנסת, אז שקט ארוך = משהו נשבר (הקיצור נמחק / האוטומציה כבויה)
+  const mine = (ME && ME.sources || []).filter(s => s.kind === 'ios_shortcut' && s.last_seen_at).sort((a, b) => b.last_seen_at > a.last_seen_at ? 1 : -1)[0];
+  if (mine) {
+    const h = (Date.now() - new Date(mine.last_seen_at)) / 36e5, ago = h < 1 ? 'בשעה האחרונה' : h < 24 ? 'לפני ' + Math.round(h) + ' שעות' : 'לפני ' + Math.round(h / 24) + ' ימים';
+    const bad = h > 72;
+    $('phealth').className = 'phealth' + (bad ? ' bad' : '');
+    $('phealth').textContent = bad ? '⚠️ לא הגיע כלום מהטלפון ' + ago + '. אולי הקיצור נמחק או שהאוטומציה כבויה – "בדיקת חיבור" תראה מה קורה, ו"התקנה מחדש" מתקנת.' : '✓ מחובר – קשר אחרון עם הטלפון ' + ago + '.';
+  }
 }
-$('phagain').onclick = () => { phoneDone.open = true; $('ph-ios').style.display = ''; $('ph-ok').style.display = 'none'; };
+$('phagain').onclick = () => { phoneDone.open = true; ['ph1', 'ph2'].forEach(i => $(i).classList.remove('done')); try { ['ph_linked', 'ph_auto'].forEach(k => localStorage.removeItem(k)); } catch (e) {} phoneDone(); };
+$('phautook').onclick = () => { try { localStorage.setItem('ph_auto', '1'); } catch (e) {} phoneDone.open = false; phoneDone(); toast('✓ הכול מוכן – קבלות מ-SMS ייכנסו לבד'); };
+// בדיקת חיבור: מריצה את הקיצור עם "OBILI-PING" – אם הוא קיים ומחובר תופיע התראה "החיבור תקין", ואם נמחק אייפון יגיד שלא נמצא
+$('phping').onclick = () => { location.href = 'shortcuts://run-shortcut?name=OBILI&input=text&text=OBILI-PING'; };
 // חזרה מהקיצור אחרי חיבור מוצלח
 (() => { const q = new URLSearchParams(location.search); if (!q.get('linked')) return;
   history.replaceState(null, '', location.pathname);
