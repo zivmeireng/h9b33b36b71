@@ -378,8 +378,8 @@
           <button class="sec" id="phagain">חיבור מחדש / הגדרה בטלפון אחר</button></div>
         <div id="ph-ios">
           <ol class="steps wiz">
-            <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint">נפתח במסך "קיצורים" ← "הוספת קיצור".</div></li>
-            <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="hint">הקיצור ייפתח ויבקש אישור אחד – ואז חוזרים לכאן לבד.</div></li>
+            <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint">הקובץ יורד ונפתח ב"קיצורים" ← "הוספת קיצור". חוזרים בלחיצה על "◀ OBILI" למעלה.</div></li>
+            <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="hint">הקיצור ייפתח ויבקש אישור אחד. אחר כך חוזרים בלחיצה על "◀ OBILI" בפינה השמאלית העליונה.</div></li>
             <li id="ph3"><b>הפעלה אוטומטית (פעם אחת)</b><div class="hint">אפל לא מאפשרת לאפליקציות ליצור את זה בעצמן – זה הצעד היחיד שעושים ידנית:</div>
               <ol class="steps sub2"><li>קיצורים ← לשונית <b>אוטומציה</b> ← <b>+</b> (אוטומציה חדשה)</li><li>בוחרים <b>הודעה</b> ← בלי שולח ובלי תוכן ← מסמנים <b>הפעלה מיידית</b> ← הבא</li><li>בוחרים את הקיצור <b>OBILI</b> ← סיום</li></ol>
               <button class="sec" id="phauto">פתיחת קיצורים</button></li>
@@ -643,6 +643,13 @@ function renderFamily() {
   const phones = (ME.sources || []).filter(s => /ios_shortcut|android_sms/.test(s.kind) && s.last_seen_at);
   $('fsources').innerHTML = phones.map(s => '<div class="mem"><span>📱 ' + esc(s.label || 'טלפון') + '</span><span class="sub">✓ מחובר · ' + new Date(s.last_seen_at).toLocaleDateString('he-IL') + '</span></div>').join('');
   if (IOS && phones.length) { try { localStorage.setItem('ph_installed', '1'); } catch (e) {} }
+  // חזרה מהקיצור (◀ OBILI): אם הטלפון התחבר אחרי הלחיצה על "חיבור" – מסמנים לבד וממשיכים לצעד 3, בלי לסגור ולפתוח את האפליקציה
+  let clicked = 0; try { clicked = +localStorage.getItem('ph_click') || 0; } catch (e) {}
+  if (IOS && clicked && phones.some(s => new Date(s.last_seen_at).getTime() > clicked - 60000)) {
+    try { localStorage.removeItem('ph_click'); localStorage.setItem('ph_linked', '1'); localStorage.setItem('ph_installed', '1'); } catch (e) {}
+    $('ph1').classList.add('done'); $('ph2').classList.add('done'); phoneDone.open = true;
+    setTimeout(() => { show('fam'); toast('✓ הטלפון חובר – נשאר רק צעד 3: הפעלה אוטומטית', 5000); setTimeout(() => $('ph3').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }, 300);
+  }
   phoneDone();
   const names = (ME.members || []).map(m => m.name);
   $('owners').innerHTML = names.length > 1 ? '<span class="chip" data-o="">כולם</span>' + names.map(n => '<span class="chip" data-o="' + esc(n) + '">' + esc(n) + '</span>').join('') : '';
@@ -833,6 +840,7 @@ async function newSourceKey() {
 }
 $('fconnect').onclick = async () => {
   const key = await newSourceKey(); if (!key) return;
+  try { localStorage.setItem('ph_click', String(Date.now())); } catch (e) {}
   location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('OBILI') + '&input=text&text=' + encodeURIComponent('OBILI-KEY:' + key);
 };
 $('phauto').onclick = () => { location.href = 'shortcuts://'; };
