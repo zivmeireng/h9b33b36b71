@@ -385,7 +385,7 @@
           <div class="phbtns"><button class="sec" id="phping">בדיקת חיבור</button><button class="sec" id="phagain">התקנה מחדש</button></div></div>
         <div id="ph-ios">
           <ol class="steps wiz">
-            <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint">הקובץ יורד ונפתח ב"קיצורים" ← "הוספת קיצור". חוזרים בלחיצה על "◀ OBILI" למעלה.</div></li>
+            <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint" id="phinsthint">נפתח חלון ← "פתיחה ב'קיצורים'" ← "הוספת קיצור". אחר כך חוזרים ל-OBILI (◀ בפינה העליונה או החלקה בין אפליקציות) – לא צריך לסגור כלום.</div></li>
             <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="pherr" id="ph2err">החיבור לא הושלם. אם הקיצור לא מותקן או נמחק – התקינו אותו קודם בצעד 1 ואז לחצו שוב "חיבור".</div><div class="hint">הקיצור ייפתח ויבקש אישור אחד. אחר כך חוזרים בלחיצה על "◀ OBILI" בפינה השמאלית העליונה.</div></li>
             <li id="ph3"><b>הפעלה אוטומטית (פעם אחת)</b><div class="hint">אפל לא מאפשרת לאפליקציות ליצור את זה בעצמן – זה הצעד היחיד שעושים ידנית:</div>
               <ol class="steps sub2"><li>קיצורים ← לשונית <b>אוטומציה</b> ← <b>+</b> (אוטומציה חדשה)</li><li>בוחרים <b>הודעה</b> ← בלי שולח ובלי תוכן ← מסמנים <b>הפעלה מיידית</b> ← הבא</li><li>בוחרים את הקיצור <b>OBILI</b> ← סיום</li></ol>
@@ -842,8 +842,13 @@ new MutationObserver(() => document.body.classList.toggle('noscroll', !!document
 // ===== חיבור הטלפון לקבלות SMS =====
 // אייפון: הקיצור OBILI מקבל את המפתח ישירות מהאפליקציה (shortcuts://run-shortcut) ושומר אותו – המשתמש לא רואה ולא מדביק מפתח.
 // אפל לא מאפשרת ליצור אוטומציה מאפליקציה, ולכן רק הצעד האחרון ידני (עם הסבר).
-const SHORTCUT_URL = './OBILI.shortcut';
+// קישור iCloud לקיצור נפתח ישר באפליקציית "קיצורים" (בלי מסך הקובץ השחור). עד שיש קישור – הקובץ נפתח בחלון נפרד
+// (target=_blank) כדי שהאפליקציה עצמה לא תיתקע על מסך הקובץ ולא יהיה צריך לסגור ולפתוח אותה.
+const SHORTCUT_ICLOUD = '';
+const SHORTCUT_URL = SHORTCUT_ICLOUD || new URL('./OBILI.shortcut', location.href).href;
 $('phinstall').href = SHORTCUT_URL;
+if (!SHORTCUT_ICLOUD) { $('phinstall').target = '_blank'; $('phinstall').rel = 'noopener'; }
+else $('phinsthint').textContent = 'נפתח "קיצורים" ← "הוספת קיצור". אחר כך חוזרים ל-OBILI (◀ בפינה העליונה או החלקה בין אפליקציות).';
 $('ph-ios').style.display = IOS ? '' : 'none'; $('ph-other').style.display = IOS ? 'none' : '';
 // צעד שסומן ✓ – לחיצה על הכותרת פותחת אותו שוב (למשל אם הקיצור נמחק)
 ['ph1', 'ph2', 'ph3'].forEach(id => $(id).querySelector('b').addEventListener('click', () => { if ($(id).classList.contains('done')) { $(id).classList.remove('done'); if (id === 'ph1') try { localStorage.removeItem('ph_installed'); } catch (e) {} } }));
