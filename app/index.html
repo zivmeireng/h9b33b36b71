@@ -73,6 +73,20 @@
   .wadd,.wused-t{display:block;width:100%;padding:13px;border-radius:14px;font-size:15px;font-weight:600;margin:8px 0;border:0;cursor:pointer}
   .wused-t{background:#fff;border:1px solid var(--line);color:inherit;font-weight:500}
   body.noscroll{overflow:hidden}
+  .pushcard{display:flex;gap:12px;align-items:center;justify-content:space-between}.pushcard button{width:auto;flex:0 0 auto;padding:10px 16px;border-radius:12px;background:var(--brand);color:#fff;border:0;font-weight:600}
+  #v-vedit .card h2{margin-bottom:6px}
+  #v-vedit label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-weight:600}#v-vedit .opt{font-weight:400;opacity:.75}
+  #v-vedit input,#v-vedit textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:13px 12px;font:inherit;font-size:16px;background:#fafbfb}
+  #v-vedit textarea{resize:vertical;line-height:1.5}
+  #v-vedit .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ve-row{display:flex;gap:10px;margin-top:10px}.ve-row>*{flex:1}
+  .ve-shot{display:flex;align-items:center;justify-content:center;border:1px dashed var(--brand);border-radius:12px;padding:12px;color:var(--brand);font-weight:600;cursor:pointer;margin:0!important}
+  #v-vedit button.pri{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;width:100%;cursor:pointer}
+  #v-vedit button.pri.big{margin-top:20px;padding:15px;font-size:16px}
+  .seg{display:flex;background:#eef2f1;border-radius:12px;padding:3px;gap:3px}.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px;font:inherit;font-size:14px;cursor:pointer;margin:0}
+  .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);font-weight:700}
+  .vc .where{font-size:13px;margin-top:6px;line-height:1.5}.vc .where a{color:var(--brand);font-weight:600}
+  .vc .pin{font-size:12.5px;opacity:.8;margin-inline-start:8px}
   .modal{overscroll-behavior:contain}.sheet.tall{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
   .rows .name{display:flex;align-items:center;gap:8px;font-weight:500}
@@ -284,18 +298,38 @@
       <div class="crumb"><button id="wback">→ חזרה</button><b>ארנק שוברים ותווים</b></div>
       <div class="card hero"><div class="label">יתרה זמינה בשוברים</div><div class="big" id="wtotal"></div><div class="row" id="wmeta"></div></div>
       <div class="banner" id="wexp" style="display:none"></div>
+      <div class="card pushcard" id="pushcard" style="display:none"><div><b>🔔 התראות על שוברים</b><div class="sub" id="pushtxt">חודש ושבועיים לפני שתוקף של שובר פג, ואם שילמתם בחנות שיש לכם בה שובר בלי להשתמש בו.</div></div><button id="pushon">הפעלה</button></div>
       <div id="wact"></div>
       <button class="b-more wadd" id="vadd">+ הוספת שובר / גיפט קארד</button>
-      <div class="card" id="vform" style="display:none"><h2>שובר חדש</h2>
-        <label>איפה מממשים</label><input id="vf-s" placeholder="למשל: רמי לוי, BuyMe, טבע נאות">
-        <div class="row2"><div><label>יתרה (₪)</label><input id="vf-b" type="number" step="0.01" inputmode="decimal"></div><div><label>בתוקף עד</label><input id="vf-e" type="date"></div></div>
-        <label>מספר / קוד <span style="opacity:.7">(לא חובה)</span></label><input id="vf-c" dir="ltr">
-        <label>קישור לשובר <span style="opacity:.7">(לא חובה)</span></label><input id="vf-u" dir="ltr" placeholder="https://">
-        <div class="btns"><button class="b-save" id="vf-save">שמירה</button><button class="b-cancel" id="vf-x">ביטול</button></div>
-      </div>
       <button class="sec wused-t" id="wusedt"></button>
       <div id="wused" style="display:none"></div>
       <div class="sub" style="margin:14px 4px 30px;opacity:.75">שוברים שנקנים או מתקבלים במייל וב-SMS נכנסים לכאן לבד, וכל קבלה ששולמה בשובר מורידה מהיתרה.</div>
+    </section>
+
+    <section class="view" id="v-vedit">
+      <div class="crumb"><button id="veback">→ חזרה</button><b id="vetitle">שובר חדש</b></div>
+      <div class="card ve-auto" id="veauto">
+        <h2>הדרך הקלה ✨</h2>
+        <div class="sub">מדביקים את ההודעה, המייל או הקישור של השובר, או מצרפים צילום מסך, והפרטים מתמלאים לבד.</div>
+        <textarea id="ve-paste" rows="4" placeholder="הדביקו כאן את הטקסט או הקישור של השובר…"></textarea>
+        <div class="ve-row"><label class="ve-shot"><input type="file" id="ve-img" accept="image/*" multiple hidden>📷 צילום מסך</label><button id="ve-fill" class="pri">מילוי אוטומטי</button></div>
+        <div class="sub" id="ve-imgs"></div>
+      </div>
+      <div class="card vf">
+        <h2>פרטי השובר</h2>
+        <label>שם השובר</label><input id="vf-title" placeholder="למשל: Swish Plus, BuyMe, תו רמי לוי">
+        <label>סוג</label>
+        <div class="seg" id="vf-kind"><button data-k="balance" class="on">יתרה כספית</button><button data-k="item">מוצר / שירות</button></div>
+        <div class="row2"><div><label id="vf-bl">יתרה (₪)</label><input id="vf-bal" type="number" step="0.01" inputmode="decimal"></div><div><label>בתוקף עד</label><input id="vf-exp" type="date"></div></div>
+        <label>מספר השובר / קוד</label><input id="vf-code" dir="ltr" autocomplete="off">
+        <label>קוד סודי (PIN) <span class="opt">אם יש</span></label><input id="vf-pin" dir="ltr" autocomplete="off">
+        <label>קישור לשובר <span class="opt">מה שמציגים בקופה</span></label><input id="vf-url" dir="ltr" placeholder="https://" inputmode="url">
+        <label>איפה אפשר לממש</label><textarea id="vf-where" rows="2" placeholder="רשת אחת, או כמה רשתות עיקריות"></textarea>
+        <label>קישור לרשימת בתי העסק <span class="opt">אם יש</span></label><input id="vf-wurl" dir="ltr" placeholder="https://" inputmode="url">
+        <label>ממי / מאיפה</label><input id="vf-iss" placeholder="למשל: מתנה ממד״א, אשמורת">
+        <label>הערות</label><input id="vf-note">
+        <button class="pri big" id="vf-save">שמירת השובר</button>
+      </div>
     </section>
 
     <!-- רכישות -->
@@ -621,7 +655,7 @@ $('fshare').onclick = async () => {
 let VOUCH = null;
 async function loadVouchers() {
   const { data, error } = await SB.rpc('hh_vouchers'); if (error || !data) return;
-  VOUCH = data; renderVouchers(); if ($('v-wallet').classList.contains('on')) renderWallet();
+  VOUCH = data; renderVouchers(); syncBadge(); if ($('v-wallet').classList.contains('on')) renderWallet();
 }
 const vbal = v => v.balance == null ? null : Number(v.balance);
 const dmy = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '';
@@ -640,15 +674,16 @@ function vCard(v) {
   const pct = b == null || !face ? 0 : Math.max(0, Math.min(100, b / face * 100));
   if (used) return '<div class="vc used" data-id="' + esc(v.id) + '"><div class="t"><div><b>' + esc(v.store) + '</b>' + (v.code ? ' · <span class="code">' + esc(v.code) + '</span>' : '') +
     '<div class="of">' + (v.note ? esc(v.note) : 'נוצל' + (v.uses && v.uses.length ? ' · ' + v.uses.length + ' מימושים' : '')) + ' · נקנה ' + dmy(v.bought) + '</div></div><div class="bal">' + ils2(face) + '</div></div></div>';
-  return '<div class="vc" data-id="' + esc(v.id) + '"><div class="t"><div><b>' + esc(v.store) + '</b><div class="of">' + (b == null ? 'שווי ' + ils2(face) : 'מתוך ' + ils2(face)) + '</div></div>' +
+  return '<div class="vc" data-id="' + esc(v.id) + '"><div class="t"><div><b>' + esc(v.title || v.store) + '</b><div class="of">' + (b == null ? 'שווי ' + ils2(face) : 'מתוך ' + ils2(face)) + '</div></div>' +
     '<div class="bal' + (b == null ? ' unk' : '') + '">' + (b == null ? 'יתרה לא ידועה' : ils2(b)) + '</div></div>' +
     (b != null ? '<div class="vbar"><i style="width:' + pct + '%"></i></div>' : '') +
-    (v.code ? '<span class="code">' + esc(v.code) + '</span>' : '') +
+    (v.code ? '<span class="code">' + esc(v.code) + '</span>' + (v.pin ? '<span class="pin">PIN ' + esc(v.pin) + '</span>' : '') : '') +
+    (v.where_text || v.where_url ? '<div class="where">📍 ' + esc(v.where_text || '') + (v.where_url ? ' <a href="' + esc(v.where_url) + '" target="_blank" rel="noopener">איפה אפשר לממש ←</a>' : '') + '</div>' : '') +
     '<div class="meta">' + ['נקנה ' + dmy(v.bought) + (v.issuer && v.issuer !== 'ידני' ? ' ב' + esc(v.issuer) : ''),
       v.expires ? '<span class="exp' + (soon ? ' soon' : '') + '">בתוקף עד ' + dmy(v.expires) + (soon ? ' (עוד ' + dt + ' ימים)' : '') + '</span>' : '',
       v.uses && v.uses.length ? 'מומש ' + ils2(Number(v.used)) + ' ב-' + v.uses.length + ' קניות' : ''].filter(Boolean).join(' · ') + '</div>' +
     '<div class="acts">' + (v.url ? '<a class="pri" href="' + esc(v.url) + '" target="_blank" rel="noopener">להצגה בקופה</a>' : '') +
-      (v.code ? '<button class="vcopy">העתקת קוד</button>' : '') + '<button class="ved">עדכון יתרה</button>' +
+      (v.code ? '<button class="vcopy">העתקת קוד</button>' : '') + '<button class="ved">עדכון יתרה</button><button class="vedit">עריכה</button>' +
       (v.uses && v.uses.length ? '<button class="vuse">מימושים</button>' : '') + '<button class="vdel">מחיקה</button></div>' +
     '<div class="ed"><input type="number" step="0.01" inputmode="decimal" placeholder="כמה נשאר (₪)" value="' + (b == null ? '' : b) + '"><button class="vsave">שמירה</button></div>' +
     '<div class="uses">' + (v.uses || []).map(u => '<div><span>' + dmy(u.date) + ' · ' + esc(u.merchant || '') + '</span><b>' + ils2(Number(u.amount)) + '</b></div>').join('') + '</div></div>';
@@ -672,17 +707,17 @@ function renderWallet() {
 $('vcard').addEventListener('click', () => { show('wallet'); renderWallet(); });
 $('wback').onclick = () => goBack();
 $('wusedt').onclick = () => { $('wused').style.display = $('wused').style.display === 'none' ? '' : 'none'; renderWallet(); };
-$('vadd').onclick = () => { $('vform').style.display = ''; $('vadd').style.display = 'none'; $('vf-s').focus(); };
-$('vf-x').onclick = () => { $('vform').style.display = 'none'; $('vadd').style.display = ''; };
+$('vadd').onclick = () => openVEdit(null);
 $('v-wallet').addEventListener('click', async e => {
   const row = e.target.closest('.vc'); if (!row || !VOUCH) return;
   const v = VOUCH.items.find(x => x.id === row.dataset.id); if (!v) return;
   if (e.target.closest('.ved')) { row.querySelector('.ed').classList.toggle('on'); row.querySelector('.ed input').focus(); }
   if (e.target.closest('.vuse')) row.querySelector('.uses').classList.toggle('on');
+  if (e.target.closest('.vedit')) openVEdit(v);
   if (e.target.closest('.vcopy')) { try { await navigator.clipboard.writeText(v.code); toast('✓ הקוד הועתק'); } catch (er) { prompt('הקוד:', v.code); } }
   if (e.target.closest('.vsave')) {
     const val = row.querySelector('.ed input').value; if (val === '') return;
-    const { error } = await SB.rpc('hh_voucher_save', { p_id: v.id, p_store: v.store, p_balance: Number(val) });
+    const { error } = await SB.rpc('hh_voucher_save', { p_id: v.id, p: { balance: Number(val) } });
     if (error) return toast('לא נשמר: ' + error.message, 3500, true);
     toast('✓ היתרה עודכנה'); loadVouchers();
   }
@@ -691,15 +726,89 @@ $('v-wallet').addEventListener('click', async e => {
     await SB.rpc('hh_voucher_delete', { p_id: v.id }); loadVouchers();
   }
 });
-$('vf-save').onclick = async () => {
-  const store = $('vf-s').value.trim(), bal = $('vf-b').value;
-  if (!store || bal === '') return toast('צריך שם ויתרה', 2500, true);
-  const { error } = await SB.rpc('hh_voucher_save', { p_id: null, p_store: store, p_balance: Number(bal), p_code: $('vf-c').value || null, p_face: Number(bal),
-    p_expires: $('vf-e').value || null, p_url: $('vf-u').value || null });
-  if (error) return toast('לא נשמר: ' + error.message, 3500, true);
-  ['vf-s', 'vf-b', 'vf-c', 'vf-u', 'vf-e'].forEach(i => $(i).value = ''); $('vform').style.display = 'none'; $('vadd').style.display = '';
-  toast('✓ השובר נוסף'); loadVouchers();
+
+// ----- הוספה / עריכה של שובר (עמוד מלא) -----
+let VE = null, VE_IMGS = [];
+const VF = { title: 'vf-title', balance: 'vf-bal', expires: 'vf-exp', code: 'vf-code', pin: 'vf-pin', url: 'vf-url', where_text: 'vf-where', where_url: 'vf-wurl', issuer: 'vf-iss', note: 'vf-note' };
+function setKind(k) { document.querySelectorAll('#vf-kind button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('vf-bl').textContent = k === 'item' ? 'שווי (₪)' : 'יתרה (₪)'; }
+function openVEdit(v) {
+  VE = v; VE_IMGS = [];
+  $('vetitle').textContent = v ? 'עריכת שובר' : 'שובר חדש';
+  $('veauto').style.display = v ? 'none' : '';
+  $('ve-paste').value = ''; $('ve-imgs').textContent = '';
+  Object.entries(VF).forEach(([k, id]) => { const val = v ? (k === 'title' ? (v.title || v.store) : k === 'balance' ? (v.balance ?? '') : v[k]) : ''; $(id).value = val == null ? '' : String(val).slice(0, k === 'expires' ? 10 : 999); });
+  setKind(v ? v.kind || 'balance' : 'balance');
+  show('vedit');
+}
+document.querySelectorAll('#vf-kind button').forEach(b => b.onclick = () => setKind(b.dataset.k));
+$('veback').onclick = () => goBack();
+$('ve-img').onchange = async e => {
+  const files = [...e.target.files].slice(0, 3); if (!files.length) return;
+  VE_IMGS = (await Promise.all(files.map(f => shrink(f, 1800)))).map(x => ({ mime: x.mime, data: x.data }));
+  $('ve-imgs').textContent = '✓ ' + (VE_IMGS.length === 1 ? 'צילום אחד צורף' : VE_IMGS.length + ' צילומים צורפו');
 };
+$('ve-fill').onclick = async () => {
+  const text = $('ve-paste').value.trim();
+  if (!text && !VE_IMGS.length) return toast('הדביקו טקסט / קישור או צרפו צילום', 2500, true);
+  const btn = $('ve-fill'); btn.disabled = true; btn.textContent = 'קורא את השובר…';
+  try {
+    const { data, error } = await SB.functions.invoke('voucher-parse', { body: { text, images: VE_IMGS } });
+    if (error || !data || !data.voucher) throw new Error(error ? error.message : 'לא הצלחתי לקרוא');
+    const d = data.voucher;
+    Object.entries(VF).forEach(([k, id]) => { const val = k === 'title' ? (d.title || d.store) : k === 'balance' ? (d.balance ?? d.face) : d[k]; if (val != null && val !== '') $(id).value = String(val).slice(0, k === 'expires' ? 10 : 999); });
+    if (!$('vf-url').value) { const u = (text.match(/https?:\/\/\S+/) || [])[0]; if (u && u !== d.where_url) $('vf-url').value = u; }
+    setKind(d.kind === 'item' ? 'item' : 'balance'); VE_STORE = d.store || null; VE_FACE = d.face || null;
+    toast('✓ הפרטים מולאו – בדקו ושמרו', 3000);
+    $('vf-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (er) { toast('לא הצלחתי לקרוא את השובר: ' + er.message, 4000, true); }
+  btn.disabled = false; btn.textContent = 'מילוי אוטומטי';
+};
+let VE_STORE = null, VE_FACE = null;
+$('vf-save').onclick = async () => {
+  const p = {}; Object.entries(VF).forEach(([k, id]) => p[k] = $(id).value.trim());
+  if (!p.title) return toast('צריך שם לשובר', 2500, true);
+  p.kind = (document.querySelector('#vf-kind button.on') || {}).dataset?.k || 'balance';
+  if (!VE) { p.store = VE_STORE || p.title; if (VE_FACE) p.face = VE_FACE; } else if (VE.title || VE.store === p.title) { /* השם נשאר */ } else p.store = p.title;
+  if (p.balance === '') delete p.balance; else p.balance = Number(p.balance);
+  const { error } = await SB.rpc('hh_voucher_save', { p_id: VE ? VE.id : null, p });
+  if (error) return toast('לא נשמר: ' + error.message, 3500, true);
+  toast(VE ? '✓ השובר עודכן' : '✓ השובר נוסף לארנק'); VE_STORE = VE_FACE = null;
+  await loadVouchers(); show('wallet', true); renderWallet();
+};
+
+// ----- התראות (Web Push) ותג על האייקון -----
+const VAPID = 'BJO8RJshIsJVsu0ebEpYsky9hfERV_xu4dfweu9U0XQHyi1HDV02wxR2eZQ2AW2BKJW3K0Sj0xHwTXkJUisLlJ4';
+let SWREG = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(r => { SWREG = r; pushUI(); }).catch(() => {});
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function pushUI() {
+  const card = $('pushcard'); if (!card) return;
+  const can = 'PushManager' in window && 'Notification' in window && SWREG;
+  if (IOS && !STANDALONE) { card.style.display = ''; $('pushtxt').textContent = 'כדי לקבל התראות באייפון צריך קודם להוסיף את OBILI למסך הבית (שיתוף ← הוספה למסך הבית) ולפתוח משם.'; $('pushon').style.display = 'none'; return; }
+  if (!can) { card.style.display = 'none'; return; }
+  const sub = await SWREG.pushManager.getSubscription();
+  card.style.display = sub && Notification.permission === 'granted' ? 'none' : '';
+  if (sub && Notification.permission === 'granted') SB.rpc('hh_push_subscribe', { p_sub: sub.toJSON(), p_ua: navigator.userAgent.slice(0, 200) }).then(() => {}, () => {});
+}
+$('pushon').onclick = async () => {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return toast('ההתראות לא אושרו – אפשר להפעיל בהגדרות הטלפון', 4000, true);
+    const sub = (await SWREG.pushManager.getSubscription()) || await SWREG.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+    const { error } = await SB.rpc('hh_push_subscribe', { p_sub: sub.toJSON(), p_ua: navigator.userAgent.slice(0, 200) });
+    if (error) throw error;
+    $('pushcard').style.display = 'none'; toast('✓ ההתראות הופעלו');
+  } catch (er) { toast('לא הצלחתי להפעיל התראות: ' + (er.message || er), 4000, true); }
+};
+// התג האדום על האייקון: מספר השוברים שפגים בתוך שבועיים
+function syncBadge() {
+  if (!('setAppBadge' in navigator) || !VOUCH) return;
+  const n = VOUCH.items.filter(v => (vbal(v) == null || vbal(v) > 0) && v.expires && daysTo(v.expires) >= 0 && daysTo(v.expires) <= 14).length;
+  (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+}
+// פתיחה מהתראה: ?v=wallet
+(() => { const q = new URLSearchParams(location.search); if (q.get('v') !== 'wallet') return; history.replaceState(null, '', location.pathname);
+  const go = () => { if (VOUCH) { show('wallet'); renderWallet(); } else setTimeout(go, 400); }; setTimeout(go, 600); })();
 // חלון פתוח (כל ה-.modal באפליקציה) נועל את הגלילה של הדף שמאחוריו – אחרת באייפון הגלילה "בורחת" לרקע
 new MutationObserver(() => document.body.classList.toggle('noscroll', !!document.querySelector('.modal.on')))
   .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
