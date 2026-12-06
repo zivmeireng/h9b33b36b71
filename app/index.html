@@ -73,6 +73,9 @@
   .wadd,.wused-t{display:block;width:100%;padding:13px;border-radius:14px;font-size:15px;font-weight:600;margin:8px 0;border:0;cursor:pointer}
   .wused-t{background:#fff;border:1px solid var(--line);color:inherit;font-weight:500}
   body.noscroll{overflow:hidden}
+  .pushask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px}
+  .pa-box{background:var(--card,#fff);border-radius:20px;padding:22px 20px 16px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .pa-box .pa-ic{font-size:34px;margin-bottom:6px}.pa-box b{font-size:18px;display:block;margin-bottom:6px}.pa-box .sub{margin-bottom:14px}.pa-box button{width:100%;margin-top:8px}
   .pushcard{display:flex;gap:12px;align-items:center;justify-content:space-between}.pushcard button{width:auto;flex:0 0 auto;padding:10px 16px;border-radius:12px;background:var(--brand);color:#fff;border:0;font-weight:600}
   #v-vedit .card h2{margin-bottom:6px}
   #v-vedit label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-weight:600}#v-vedit .opt{font-weight:400;opacity:.75}
@@ -389,9 +392,10 @@
             <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="pherr" id="ph2err">החיבור לא הושלם. אם הקיצור לא מותקן או נמחק – התקינו אותו קודם בצעד 1 ואז לחצו שוב "חיבור".</div><div class="hint">הקיצור ייפתח ויבקש אישור אחד. אחר כך חוזרים בלחיצה על "◀ OBILI" בפינה השמאלית העליונה.</div></li>
             <li id="ph3"><b>הפעלה אוטומטית (פעם אחת)</b><div class="hint">אפל לא מאפשרת לאפליקציות ליצור את זה בעצמן – זה הצעד היחיד שעושים ידנית:</div>
               <ol class="steps sub2"><li>קיצורים ← לשונית <b>אוטומציה</b> ← <b>+</b> (אוטומציה חדשה)</li><li>בוחרים <b>הודעה</b> ← בלי שולח ובלי תוכן ← מסמנים <b>הפעלה מיידית</b> ← הבא</li><li>בוחרים את הקיצור <b>OBILI</b> ← סיום</li></ol>
-          <button class="wizreset" id="phreset">משהו לא עובד? התחלה מחדש</button>
+              <div class="hint">כבר יש לכם אוטומציה ישנה? אחרי התקנה מחדש של הקיצור צריך לפתוח אותה ולבחור בה שוב את <b>OBILI</b> (אייפון מנתק אותה מהקיצור שנמחק).</div>
               <div class="phbtns"><button class="sec" id="phauto">פתיחת קיצורים</button><button id="phautook">סיימתי ✓</button></div></li>
           </ol>
+          <button class="wizreset" id="phreset">משהו לא עובד? התחלה מחדש</button>
         </div>
         <div id="ph-other" style="display:none">
           <button id="fconnect2">חיבור טלפון</button>
@@ -813,7 +817,23 @@ async function pushUI() {
   if (!can) { card.style.display = 'none'; return; }
   const sub = await SWREG.pushManager.getSubscription();
   card.style.display = sub && Notification.permission === 'granted' ? 'none' : '';
+  if (!sub && Notification.permission === 'default') pushAsk();
   if (sub && Notification.permission === 'granted') SB.rpc('hh_push_subscribe', { p_sub: sub.toJSON(), p_ua: navigator.userAgent.slice(0, 200) }).then(() => {}, () => {});
+}
+// חלון קופץ אחד שמבקש להפעיל התראות (במקום לחפש את הכפתור בארנק). "לא עכשיו" – שואלים שוב אחרי שבוע.
+function pushAsk() {
+  if (pushAsk.shown) return;
+  let last = 0; try { last = +localStorage.getItem('push_ask') || 0; } catch (e) {}
+  if (Date.now() - last < 7 * 864e5) return;
+  if (!started) return setTimeout(pushAsk, 3000);
+  pushAsk.shown = true;
+  const o = document.createElement('div'); o.className = 'pushask';
+  o.innerHTML = '<div class="pa-box"><div class="pa-ic">🔔</div><b>להפעיל התראות?</b><div class="sub">שובר שעומד לפוג, שובר ששכחתם להשתמש בו, או קבלות מה-SMS שהפסיקו להגיע – נודיע לכם בזמן.</div>' +
+    '<button id="pa-yes">כן, להפעיל</button><button class="sec" id="pa-no">לא עכשיו</button></div>';
+  document.body.appendChild(o);
+  const close = () => o.remove();
+  o.querySelector('#pa-no').onclick = () => { try { localStorage.setItem('push_ask', String(Date.now())); } catch (e) {} close(); };
+  o.querySelector('#pa-yes').onclick = () => { close(); $('pushon').onclick(); };
 }
 $('pushon').onclick = async () => {
   try {
@@ -844,7 +864,7 @@ new MutationObserver(() => document.body.classList.toggle('noscroll', !!document
 // אפל לא מאפשרת ליצור אוטומציה מאפליקציה, ולכן רק הצעד האחרון ידני (עם הסבר).
 // קישור iCloud לקיצור נפתח ישר באפליקציית "קיצורים" (בלי מסך הקובץ השחור). עד שיש קישור – הקובץ נפתח בחלון נפרד
 // (target=_blank) כדי שהאפליקציה עצמה לא תיתקע על מסך הקובץ ולא יהיה צריך לסגור ולפתוח אותה.
-const SHORTCUT_ICLOUD = 'https://www.icloud.com/shortcuts/69623c43bd81453abba766b893c8725f';
+const SHORTCUT_ICLOUD = 'https://www.icloud.com/shortcuts/5360398285184b30be12132974ce718e';
 const SHORTCUT_URL = SHORTCUT_ICLOUD || new URL('./OBILI.shortcut', location.href).href;
 $('phinstall').href = SHORTCUT_URL;
 if (!SHORTCUT_ICLOUD) { $('phinstall').target = '_blank'; $('phinstall').rel = 'noopener'; }
@@ -1333,7 +1353,7 @@ document.addEventListener('click', async e => {
 });
 
 // ===== עריכת רכישה =====
-const CATS = ['מזון', 'אלכוהול', 'ניקיון ובית', 'ביגוד והנעלה', 'צעצועים ומשחקים', 'בריאות ופארם', 'תשמישי קדושה', 'אלקטרוניקה', 'כלי בית וריהוט', 'תחבורה ודלק', 'מסעדות ובתי קפה', 'בילוי ופנאי', 'חינוך', 'מנויים ושירותים', 'תרומה', 'אחר'];
+const CATS = ['מזון', 'אלכוהול', 'ניקיון ובית', 'ביגוד והנעלה', 'צעצועים ומשחקים', 'בריאות ופארם', 'תשמישי קדושה', 'אלקטרוניקה', 'כלי בית וריהוט', 'תחבורה ודלק', 'דיור וחשבונות', 'מסעדות ובתי קפה', 'בילוי ופנאי', 'חינוך', 'מנויים ושירותים', 'תרומה', 'אחר'];
 let EDIT = null;
 function openEdit(id) {
   const p = (FULL ? FULL.purchases : D.purchases).find(x => String(x.id) === String(id)); if (!p) return;
