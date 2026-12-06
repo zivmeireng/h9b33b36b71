@@ -1124,8 +1124,8 @@ function renderBalance(M) {
   let fore = '';
   if (avgT) {
     if (live && day > 3 && day < dim) {
-      const pace = fixTot + varNow / day * dim;
-      fore = 'בקצב הנוכחי החודש ייסגר בערך ב-' + ils(pace) + ' – ' + (pace > avgT ? ils(pace - avgT) + ' מעל' : ils(avgT - pace) + ' מתחת') + ' לממוצע (' + ils(avgT) + ')';
+      const avgVar = Math.max(0, avgT - fixTot), pace = fixTot + varNow + avgVar * (dim - day) / dim;   // מה שכבר יצא + קצב רגיל לשאר הימים
+      fore = 'צפי לסוף החודש: בערך ' + ils(pace) + ' – ' + (pace > avgT ? ils(pace - avgT) + ' מעל' : ils(avgT - pace) + ' מתחת') + ' לממוצע (' + ils(avgT) + ')';
     } else fore = (total > avgT ? ils(total - avgT) + ' מעל' : ils(avgT - total) + ' מתחת') + ' לממוצע של 3 החודשים הקודמים (' + ils(avgT) + ')';
   }
   $('bfore').textContent = fore;
