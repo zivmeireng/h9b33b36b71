@@ -194,7 +194,7 @@
   .wizreset{display:block;text-align:center;font-size:12.5px;color:var(--muted,#6b7a7a);text-decoration:underline;margin-top:4px;background:none;border:0}
   .wiz>li.done .btnlink,.wiz>li.done>button,.wiz>li.done>.hint,.wiz>li.done>br{display:none}
   .phealth{margin-top:8px;font-size:13.5px}.phealth.bad{color:#c0392b;font-weight:600}
-  .phbtns{display:flex;gap:8px;margin-top:10px}.phbtns button{flex:1;margin:0}
+  .phbtns{display:flex;gap:8px;margin-top:10px}.phbtns button{flex:1;margin:0}.phbtns .btnlink{flex:1;text-align:center;margin:0}
   .btnlink{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600}
   .owners .chip{flex:1;text-align:center}
   body{padding-top:env(safe-area-inset-top)}
@@ -418,10 +418,11 @@
           <ol class="steps wiz">
             <li id="ph1"><b>התקנת הקיצור</b><br><a class="btnlink" id="phinstall" href="./OBILI.shortcut">התקנת הקיצור OBILI</a><div class="hint" id="phinsthint">נפתח חלון ← "פתיחה ב'קיצורים'" ← "הוספת קיצור". אחר כך חוזרים ל-OBILI (◀ בפינה העליונה או החלקה בין אפליקציות) – לא צריך לסגור כלום.</div></li>
             <li id="ph2"><b>חיבור הטלפון</b><br><button id="fconnect">חיבור הטלפון הזה</button><div class="pherr" id="ph2err">החיבור לא הושלם. אם הקיצור לא מותקן או נמחק – התקינו אותו קודם בצעד 1 ואז לחצו שוב "חיבור".</div><div class="hint">הקיצור ייפתח ויבקש אישור אחד. אחר כך חוזרים בלחיצה על "◀ OBILI" בפינה השמאלית העליונה.</div></li>
-            <li id="ph3"><b>הפעלה אוטומטית (פעם אחת)</b><div class="hint">אפל לא מאפשרת לאפליקציות ליצור את זה בעצמן – זה הצעד היחיד שעושים ידנית:</div>
-              <ol class="steps sub2"><li>קיצורים ← לשונית <b>אוטומציה</b> ← <b>+</b> (אוטומציה חדשה)</li><li>בוחרים <b>הודעה</b> ← בלי שולח ובלי תוכן ← מסמנים <b>הפעלה מיידית</b> ← הבא</li><li>בוחרים את הקיצור <b>OBILI</b> ← סיום</li></ol>
-              <div class="hint">כבר יש לכם אוטומציה ישנה? אחרי התקנה מחדש של הקיצור צריך לפתוח אותה ולבחור בה שוב את <b>OBILI</b> (אייפון מנתק אותה מהקיצור שנמחק).</div>
-              <div class="phbtns"><button class="sec" id="phauto">פתיחת קיצורים</button><button id="phautook">סיימתי ✓</button></div></li>
+            <li id="ph3"><b>הפעלה אוטומטית (פעם אחת)</b>
+              <ol class="steps sub2"><li>לוחצים <b>"הוספת אוטומציית הסמסים"</b> ← "הוספת קיצור"</li><li>חוזרים לכאן ולוחצים <b>"הפעלה ראשונה"</b> (או בקיצורים: <b>▶</b> על "אוטומציית קבלות בסמס")</li><li>בכל בקשת הרשאה בוחרים <b>"אפשר תמיד"</b></li></ol>
+              <div class="phbtns"><a class="btnlink" id="phautoadd" href="https://www.icloud.com/shortcuts/a1bf73a54d5e435da55fdde66c656fd0" target="_blank" rel="noopener">הוספת אוטומציית הסמסים</a></div>
+              <div class="phbtns"><button class="sec" id="phauto">הפעלה ראשונה</button><button id="phautook">סיימתי ✓</button></div>
+              <div class="hint">היתה לכם אוטומציה ישנה ל-SMS? מוחקים אותה (קיצורים ← אוטומציה ← החלקה שמאלה), כדי שכל הודעה לא תישלח פעמיים.</div></li>
           </ol>
           <button class="wizreset" id="phreset">משהו לא עובד? התחלה מחדש</button>
         </div>
@@ -917,7 +918,8 @@ $('fconnect').onclick = async () => {
   try { localStorage.setItem('ph_click', String(Date.now())); } catch (e) {}
   location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('OBILI') + '&input=text&text=' + encodeURIComponent('OBILI-KEY:' + key);
 };
-$('phauto').onclick = () => { location.href = 'shortcuts://'; };
+// מריץ את אוטומציית הסמסים פעם אחת – אייפון מבקש את כל ההרשאות (גם של OBILI) ו"אפשר תמיד" שומר אותן
+$('phauto').onclick = () => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('אוטומציית קבלות בסמס'); };
 $('fconnect2').onclick = async () => {
   const data = await newSourceKey(); if (!data) return;
   $('ftoken').innerHTML = '<div class="sub" style="margin-top:10px">מפתח החיבור של הטלפון הזה (מוצג פעם אחת):</div><div class="tok">' + esc(data) + '</div>' +
