@@ -42,7 +42,7 @@
   .bal .big.neg{color:#ffd2cc}
   .bsub{font-size:13.5px;opacity:.92;margin-bottom:10px;line-height:1.5}
   .flow{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}.fl{display:grid;grid-template-columns:62px 1fr 74px;gap:8px;align-items:center;font-size:13px}.fl .t{height:9px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.fl .t i{display:block;height:100%;border-radius:99px}.fl b{text-align:left}
-  .ins{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#eee);cursor:default}.ins:last-child{border:0}.ins .ic{font-size:20px;line-height:1.2}.ins .tt{font-weight:600;font-size:14.5px}.ins .ds{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45}.ins[data-go]{cursor:pointer}
+  .ins{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#eee);cursor:default}.ins:last-child{border:0}.ins .ic{font-size:20px;line-height:1.2}.ins .tt{font-weight:600;font-size:14.5px}.ins .ds{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45}.ins[data-go],.ins[data-q],.prow[data-q]{cursor:pointer}.ins .chev{color:var(--muted);align-self:center;font-size:18px}
   .delta{font-size:11.5px;border-radius:8px;padding:1px 6px;margin-inline-start:6px;font-weight:600}.delta.up{background:#fdecea;color:#b3261e}.delta.dn{background:#e6f4ea;color:#1e7a3c}
   .fx{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#eee);font-size:14px}.fx:last-child{border:0}.fx .meta{font-size:12px;color:var(--muted)}
   .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}.lg-e{background:var(--brand)}.lg-i{background:#d9b86c}
@@ -61,7 +61,7 @@
   .kpi .v{font-size:18px;font-weight:700}
   .kpi .l{font-size:12px;color:var(--muted)}
   /* months chart */
-  .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}.bars.sm{height:110px}.bar b.v{font-size:10px;font-weight:600;color:var(--muted)}
   .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;height:100%;justify-content:flex-end}
   .bar i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:#cfe4e1;transition:.2s}
   .bar.on i{background:var(--brand)}
@@ -325,6 +325,8 @@
     <section class="view" id="v-drill">
       <div class="crumb"><button id="back">→ חזרה</button><b id="dtitle"></b></div>
       <div class="card hero"><div class="label" id="dlabel"></div><div class="big" id="dtotal"></div><div class="row" id="dmeta"></div></div>
+      <div class="card"><h2>6 החודשים האחרונים <small id="dtrendsub"></small></h2><div class="bars sm" id="dbars"></div></div>
+      <div class="card" id="dprod-card"><h2>מה קנינו <small>לחיצה – מחיר והיסטוריה של המוצר</small></h2><div id="dprod"></div></div>
       <div class="card" id="dmerch-card"><h2>לפי עסק <small>לחיצה לפירוט</small></h2><div class="rows" id="dmerch"></div></div>
       <div class="card"><h2>רכישות <small>לחיצה פותחת מוצרים</small></h2><div id="dlistp"></div></div>
     </section>
@@ -1113,37 +1115,26 @@ function renderBalance(M) {
   const seen = new Set(recs.map(r => mKey(r.name)));
   const fixPending = live ? sum(Object.entries(FX).filter(([k]) => !seen.has(k)), ([, v]) => v.typ) : 0;
   const prev3 = prevMonths(M, 3);
-  const prevVar = prev3.map(mm => { const fx = fixedMap(mm); return sum(expRecs(mm).filter(r => !(fx[mKey(r.name)] || FIXCATS.has(r.cat))), r => r.amt); }).filter(v => v > 0);
-  const varAvg = prevVar.length ? sum(prevVar) / prevVar.length : 0;
-  let inc = monthInc(M), incExp = false;
-  if (!inc && live) { const pi = prev3.map(monthInc).filter(v => v > 0); if (pi.length) { inc = sum(pi) / pi.length; incExp = true; } }
+  const inc = monthInc(M);
   const dim = new Date(+M.slice(0, 4), +M.slice(5), 0).getDate(), day = live ? now.getDate() : dim;
-  const varFore = live && day > 3 ? Math.max(varNow, varNow / day * dim) : varNow;
+  const total = fixNow + varNow;
   const fixTot = fixNow + fixPending;
-  let big, label, fore = '';
-  if (inc) {
-    const left = inc - fixTot - varNow;
-    label = live ? 'נשאר להוציא החודש' : 'נשאר בסוף ' + mHeb(M);
-    big = (left < 0 ? '−' : '') + ils(Math.abs(left));
-    $('bnet').classList.toggle('neg', left < 0);
-    if (live) {
-      const endNet = inc - fixTot - varFore, wk = Math.max(1, Math.ceil((dim - day + 1) / 7));
-      fore = 'בקצב הנוכחי החודש ייגמר ב' + (endNet < 0 ? 'מינוס של ' + ils(-endNet) : 'פלוס של ' + ils(endNet)) + (left > 0 ? ' · כדי להישאר בפלוס: עד ' + ils(left / wk) + ' לשבוע' : '');
-    }
-  } else if (varAvg) {
-    const left = varAvg - varNow;
-    label = live ? 'נשאר מהתקציב למשתנות' : 'משתנות ב' + mHeb(M) + ' מול הממוצע';
-    big = (left < 0 ? '−' : '') + ils(Math.abs(left));
-    $('bnet').classList.toggle('neg', left < 0);
-    fore = 'התקציב = הממוצע של 3 החודשים הקודמים (' + ils(varAvg) + ')' + (live && day > 3 ? ' · בקצב הנוכחי: ' + ils(varFore) : '') + '. כדי לראות מה נשאר מההכנסה – מעלים תלוש או צילום מהבנק.';
-  } else { label = 'הוצאות ' + mHeb(M); big = ils(fixNow + varNow); $('bnet').classList.remove('neg'); }
-  $('blabel').textContent = label; $('bnet').textContent = big; $('bfore').textContent = fore;
-  const mx = Math.max(inc, fixTot + varFore, 1);
-  const fl = (t, v, c, extra) => '<div class="fl"><span>' + t + '</span><div class="t"><i style="width:' + Math.min(100, v / mx * 100) + '%;background:' + c + '"></i></div><b>' + ils(v) + (extra || '') + '</b></div>';
-  $('bflow').innerHTML = (inc ? fl('הכנסות' + (incExp ? '*' : ''), inc, '#f3d9a0') : '') + fl('קבועות', fixTot, '#9fd3cf') + fl('משתנות', varNow, '#ffffff');
+  const prevT = prev3.map(monthExp).filter(v => v > 0), avgT = prevT.length ? sum(prevT) / prevT.length : 0;
+  $('blabel').textContent = 'הוצאות ב' + mHeb(M); $('bnet').textContent = ils(total); $('bnet').classList.remove('neg');
+  let fore = '';
+  if (avgT) {
+    if (live && day > 3 && day < dim) {
+      const pace = fixTot + varNow / day * dim;
+      fore = 'בקצב הנוכחי החודש ייסגר בערך ב-' + ils(pace) + ' – ' + (pace > avgT ? ils(pace - avgT) + ' מעל' : ils(avgT - pace) + ' מתחת') + ' לממוצע (' + ils(avgT) + ')';
+    } else fore = (total > avgT ? ils(total - avgT) + ' מעל' : ils(avgT - total) + ' מתחת') + ' לממוצע של 3 החודשים הקודמים (' + ils(avgT) + ')';
+  }
+  $('bfore').textContent = fore;
+  const mx = Math.max(total, avgT, 1);
+  const fl = (t, v, c) => '<div class="fl"><span>' + t + '</span><div class="t"><i style="width:' + Math.min(100, v / mx * 100) + '%;background:' + c + '"></i></div><b>' + ils(v) + '</b></div>';
+  $('bflow').innerHTML = fl('קבועות', fixNow, '#9fd3cf') + fl('משתנות', varNow, '#ffffff') + (avgT ? fl('ממוצע', avgT, 'rgba(255,255,255,.45)') : '');
   const vb = sum(D.purchases.filter(p => p.month === M), p => p.voucher), vf = sum(D.purchases.filter(p => p.month === M), p => p.voucherFace);
-  let note = incExp ? '<span class="pill">* הכנסה צפויה לפי ממוצע</span>' : '';
-  if (fixPending) note += '<span class="pill">כולל ' + ils(fixPending) + ' קבועות שעוד לא ירדו</span>';
+  let note = inc ? '<span class="pill">הכנסות שנרשמו: ' + ils(inc) + '</span>' : '';
+  if (fixPending) note += '<span class="pill">עוד צפויות קבועות: ' + ils(fixPending) + '</span>';
   if (vb > 0) note += '<span class="pill">🎟️ ' + ils(vb) + ' שולמו בתווים</span>';
   if (vf > 0) note += '<span class="pill">🎟️ נקנו תווים בשווי ' + ils(vf) + '</span>';
   $('bnote').innerHTML = note;
@@ -1176,12 +1167,12 @@ function catsHtml(M) {
     const col = COLORS[i % COLORS.length];
     return '<div class="r" data-k="cat" data-n="' + esc(c) + '"><div class="name"><span class="dot" style="background:' + col + '"></span>' + esc(c) + dl + '</div>' +
       '<div class="amt">' + ils(v) + '<span class="pct">' + pct + '%</span><span class="chev">‹</span></div>' +
-      '<div class="track"><b style="width:' + pct + '%;background:' + col + '"></b></div>' + (avg ? '<div class="meta" style="grid-column:1/-1;font-size:11.5px;color:var(--muted)">ממוצע: ' + ils(avg) + '</div>' : '') + '</div>';
+      '<div class="track"><b style="width:' + pct + '%;background:' + col + '"></b></div></div>';
   }).join('');
 }
 function renderInsights(M, recs, FX, prev3) {
   const out = [];
-  const add = (score, ic, tt, ds, go) => out.push({ score, html: '<div class="ins"' + (go ? ' data-go="' + esc(go) + '"' : '') + '><div class="ic">' + ic + '</div><div><div class="tt">' + tt + '</div>' + (ds ? '<div class="ds">' + ds + '</div>' : '') + '</div></div>' });
+  const add = (score, ic, tt, ds, go, q) => out.push({ score, html: '<div class="ins"' + (go ? ' data-go="' + esc(go) + '"' : '') + (q ? ' data-q="' + esc(q) + '"' : '') + '><div class="ic">' + ic + '</div><div style="flex:1"><div class="tt">' + tt + '</div>' + (ds ? '<div class="ds">' + ds + '</div>' : '') + '</div>' + (go || q ? '<div class="chev">‹</div>' : '') + '</div>' });
   const nPrev = prev3.filter(mm => expRecs(mm).length).length;
   // 1. קטגוריות שעלו / ירדו
   if (nPrev) {
@@ -1205,7 +1196,7 @@ function renderInsights(M, recs, FX, prev3) {
   });
   rises.sort((a, b) => b.impact - a.impact);
   if (rises.length) add(30 + rises[0].impact * 5, '🏷️', 'מחירים שעלו: ' + rises.slice(0, 3).map(r => esc(r.n) + ' +' + Math.round(r.ch * 100) + '%').join(', '),
-    rises.slice(0, 3).map(r => esc(r.n) + ': ' + ils2(r.now) + ' ליחידה (היה ' + ils2(r.was) + ')').join(' · '));
+    rises.slice(0, 3).map(r => esc(r.n) + ': ' + ils2(r.now) + ' ליחידה (היה ' + ils2(r.was) + ')').join(' · ') + ' · לחיצה – היסטוריית המחיר', null, rises[0].n);
   // 3. קניות בסופר: כמה פעמים וסל ממוצע
   const food = recs.filter(r => r.cat === 'מזון' && r.p);
   if (food.length >= 2) {
@@ -1215,7 +1206,7 @@ function renderInsights(M, recs, FX, prev3) {
     add(20, '🛒', food.length + ' קניות מזון החודש · סל ממוצע ' + ils(bsk), avgN ? 'בדרך כלל ' + Math.round(avgN) + ' קניות בחודש וסל של ' + ils(avgB) + (bsk > avgB * 1.15 ? ' – הסל החודש גדול יותר' : bsk < avgB * 0.85 ? ' – הסל החודש קטן יותר' : '') : '', 'מזון');
   }
   // 4. קבועות שהתייקרו
-  Object.entries(FX).forEach(([k, f]) => { const now = sum(recs.filter(r => mKey(r.name) === k), r => r.amt); if (now > f.typ * 1.08 && now - f.typ > 15) add(60 + (now - f.typ), '⚠️', esc(f.name) + ' התייקר', ils(now) + ' החודש, בדרך כלל ' + ils(f.typ)); });
+  Object.entries(FX).forEach(([k, f]) => { const now = sum(recs.filter(r => mKey(r.name) === k), r => r.amt); if (now > f.typ * 1.08 && now - f.typ > 15) add(60 + (now - f.typ), '⚠️', esc(f.name) + ' התייקר', ils(now) + ' החודש, בדרך כלל ' + ils(f.typ), f.cat); });
   // 5. חיוב כפול אפשרי
   const seen = {}; recs.filter(r => r.p).sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
     const k = mKey(r.name) + '|' + Math.round(r.amt * 100); const pr = seen[k];
@@ -1224,7 +1215,7 @@ function renderInsights(M, recs, FX, prev3) {
   });
   // 6. למי הלך הכסף (מהמוצרים)
   const kids = sum(cur.filter(i => i.who === 'ילדים' || i.who === 'תינוקות'), i => i.price);
-  if (kids > 100) add(10, '🧸', ils(kids) + ' על מוצרים לילדים ולתינוקות', 'מתוך המוצרים שזוהו בקבלות החודש');
+  if (kids > 100) add(10, '🧸', ils(kids) + ' על מוצרים לילדים ולתינוקות', 'מתוך המוצרים שזוהו בקבלות החודש – פירוט למטה ב"ברמת המוצר"');
   // 7. החודש הכי יקר בשנה / מגמה
   const exps = prevMonths(M, 5).map(monthExp).filter(v => v > 0), curE = sum(recs, r => r.amt);
   if (exps.length >= 3 && curE > Math.max(...exps)) add(25, '🔺', mHeb(M) + ' הוא החודש היקר ביותר מ-6 החודשים האחרונים', ils(curE) + ' מול שיא קודם של ' + ils(Math.max(...exps)));
@@ -1245,7 +1236,7 @@ function renderProducts(M) {
   const sel = PWHO ? its.filter(i => i.who === PWHO) : its;
   const g = Object.entries(groupBy(sel, i => i.sub || i.norm || i.name)).map(([n, a]) => ({ n, v: sum(a, i => i.price), c: a.length, cat: a[0].category, items: [...new Set(a.map(i => i.norm || i.name))].slice(0, 4) })).sort((a, b) => b.v - a.v);
   const mx = g[0] ? g[0].v : 1;
-  $('topprod').innerHTML = g.slice(0, 8).map(x => '<div class="prow"><div>' + esc(x.n) + '<div class="meta">' + esc(x.items.join(', ')) + '</div></div><div>' + ils(x.v) + '</div><div class="pb"><i style="width:' + Math.round(x.v / mx * 100) + '%"></i></div></div>').join('') +
+  $('topprod').innerHTML = g.slice(0, 8).map(x => '<div class="prow" data-q="' + esc(x.items[0] || x.n) + '"><div>' + esc(x.n) + '<div class="meta">' + esc(x.items.join(', ')) + '</div></div><div>' + ils(x.v) + '</div><div class="pb"><i style="width:' + Math.round(x.v / mx * 100) + '%"></i></div></div>').join('') +
     '<div class="meta" style="font-size:12px;color:var(--muted);margin-top:6px">' + sel.length + ' מוצרים מתוך ' + new Set(sel.map(i => i.pid)).size + ' קבלות · חיפוש מוצר מראה מחיר והיסטוריה לכל מוצר</div>';
 }
 function txRow(t) {
@@ -1325,10 +1316,25 @@ function renderDrill() {
     $('dmerch').innerHTML = ms.map(([c, v]) => row(c, v, tot, 'var(--c2)', 'merchant')).join('') || '<div class="empty">—</div>';
     document.querySelectorAll('#dmerch .r').forEach(r => r.onclick = () => { drill.merchant = r.dataset.n; renderDrill(); window.scrollTo(0, 0); });
   }
+  // מגמה של 6 חודשים לאותו סינון, ומיקום החודש מול הממוצע
+  const pick = p => (!drill.cat || (p.category || 'אחר') === drill.cat) && (!drill.merchant || (p.merchant || 'אחר') === drill.merchant) && counted(p);
+  const six = prevMonths(M, 5).reverse().concat([M]);
+  const vals = six.map(mm => sum(D.purchases.filter(p => p.month === mm && pick(p)), p => p.total));
+  const prevV = vals.slice(0, 5).filter(v => v > 0), avg = prevV.length ? sum(prevV) / prevV.length : 0, dmx = Math.max(1, ...vals);
+  $('dbars').innerHTML = six.map((mm, i) => '<div class="bar' + (mm === M ? ' on' : '') + '"><b class="v">' + (vals[i] ? ils(vals[i]).replace('₪', '') : '') + '</b><i style="height:' + Math.max(3, vals[i] / dmx * 80) + 'px"></i><em>' + mShort(mm) + '</em></div>').join('');
+  $('dtrendsub').textContent = avg ? 'ממוצע ' + ils(avg) + ' לחודש' : '';
+  if (avg && tot) { const d = (tot - avg) / avg; if (Math.abs(d) >= 0.1) $('dmeta').innerHTML += '<span class="pill">' + (d > 0 ? '▲ ' : '▼ ') + Math.round(Math.abs(d) * 100) + '% מהממוצע</span>'; }
+  // מוצרים
+  const g = Object.entries(groupBy(its.filter(i => i.price > 0), i => i.norm || i.name)).map(([n, a]) => ({ n, v: sum(a, i => i.price), q: sum(a, i => i.units || i.qty || 1) })).sort((a, b) => b.v - a.v);
+  $('dprod-card').style.display = g.length ? '' : 'none';
+  const gm = g[0] ? g[0].v : 1;
+  $('dprod').innerHTML = g.slice(0, 12).map(x => '<div class="prow" data-q="' + esc(x.n) + '"><div>' + esc(x.n) + '<div class="meta">' + Math.round(x.q * 10) / 10 + ' יח׳ · ' + ils2(x.v / Math.max(1, x.q)) + ' ליחידה</div></div><div>' + ils(x.v) + ' ‹</div><div class="pb"><i style="width:' + Math.round(x.v / gm * 100) + '%"></i></div></div>').join('');
   $('dlistp').innerHTML = purchaseRows(ps.sort((a, b) => b.date.localeCompare(a.date))) || '<div class="empty">אין רכישות</div>';
   document.querySelectorAll('#dlistp .top').forEach(t => t.onclick = () => t.parentElement.classList.toggle('open'));
 }
 
+function openProduct(q) { $('q').value = q; search(); show('search'); }
+document.addEventListener('click', e => { const el = e.target.closest('[data-q]'); if (el && !el.closest('#v-search')) openProduct(el.dataset.q); });
 function setupSearch() {
   const whos = ['ילדים', 'תינוקות', 'נשים', 'גברים', 'בית'];
   $('who').innerHTML = '<span class="chip on" data-w="">כולם</span>' + whos.map(w => '<span class="chip" data-w="' + w + '">' + w + '</span>').join('');
