@@ -40,6 +40,7 @@
   .hero .row{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
   .pill{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px}
   .bal .big.neg{color:#ffd2cc}
+  .ehero .label{font-size:13px;color:var(--muted)}.ehero .big{font-size:26px;font-weight:700;margin:2px 0 6px}.ehero .row{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}.ehero .pill{background:var(--brand-soft);color:var(--brand)}
   .bal3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}.bal3 div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 10px}.bal3 span{display:block;font-size:12px;opacity:.85}.bal3 b{font-size:18px}
   .baltrack{height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-bottom:8px}.baltrack i{display:block;height:100%;background:#f3d9a0;border-radius:99px}
   .fincta{display:flex;flex-direction:column;gap:10px}.finbtns{display:flex;gap:8px}.finbtns button{flex:1;margin:0}
@@ -174,6 +175,8 @@
   .fam .mem{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
   .fam button{width:100%;border:0;background:var(--brand);color:#fff;border-radius:12px;padding:12px;font-family:inherit;font-size:15px;cursor:pointer;margin-top:8px}
   .fam button.sec{background:var(--brand-soft);color:var(--brand)}
+  .pa-box button,.finbtns button{width:100%;border:0;background:var(--brand);color:#fff;border-radius:12px;padding:12px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .pa-box button.sec,.finbtns button.sec{background:var(--brand-soft);color:var(--brand)}
   .tok{direction:ltr;font-family:monospace;font-size:12px;word-break:break-all;background:#fafbfd;border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}
   .steps{padding-inline-start:20px;margin:6px 0;font-size:14px;line-height:1.7}
   .wiz>li{margin-bottom:12px}.wiz .hint{font-size:12.5px;color:var(--muted,#6b7a7a);margin-top:4px}.wiz .sub2{font-size:13px;margin:4px 0 8px}
@@ -299,7 +302,7 @@
       </div>
       <input type="file" id="finfile" accept="image/*,application/pdf,.csv,.xlsx,.xls" multiple hidden>
       <div class="card" id="inccard" style="display:none"><h2>הכנסות החודש</h2><div id="inclist"></div></div>
-      <div class="card hero" id="exphero">
+      <div class="card ehero" id="exphero">
         <div class="label">סה״כ הוצאות בחודש</div>
         <div class="big" id="mtotal"></div>
         <div class="row" id="mcompare"></div>
@@ -1047,7 +1050,7 @@ function render() {
   $('k-count').textContent = ps.length;
   $('k-avg').textContent = ps.length ? ils(tot / ps.length) : '—';
   const yr = M.slice(0, 4);
-  $('k-year').textContent = ils(sum(D.purchases.filter(p => p.month.startsWith(yr) && p.month <= M && spend(p)), p => p.total));
+  $('k-year').textContent = ils(sum(months.filter(mm => mm.startsWith(yr) && mm <= M), mm => monthExp(mm)));
 
   // עמודות חודשים
   const totals = months.map(mm => monthExp(mm));
