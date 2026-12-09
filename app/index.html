@@ -40,6 +40,7 @@
   .hero .row{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
   .pill{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px}
   .bal .big.neg{color:#ffd2cc}
+  .tripc{cursor:pointer;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #f0dfb8}.tripc .tt{display:flex;justify-content:space-between;align-items:baseline}.tripc .tt b{font-size:17px}.tripc .tbig{font-size:26px;font-weight:700;margin:4px 0}.tripc .chips{margin-top:6px}
   .bsub{font-size:13.5px;opacity:.92;margin-bottom:10px;line-height:1.5}
   .flow{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}.fl{display:grid;grid-template-columns:62px 1fr 74px;gap:8px;align-items:center;font-size:13px}.fl .t{height:9px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.fl .t i{display:block;height:100%;border-radius:99px}.fl b{text-align:left}
   .ins{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#eee);cursor:default}.ins:last-child{border:0}.ins .ic{font-size:20px;line-height:1.2}.ins .tt{font-weight:600;font-size:14.5px}.ins .ds{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45}.ins[data-go],.ins[data-q],.prow[data-q]{cursor:pointer}.ins .chev{color:var(--muted);align-self:center;font-size:18px}
@@ -304,6 +305,7 @@
         <div class="flow" id="bflow"></div>
         <div class="row" id="bnote"></div>
       </div>
+      <div class="card tripc" id="tripcard" style="display:none"></div>
       <div class="card" id="inscard"><h2>תובנות <small id="inssub">על סמך הקבלות והמוצרים</small></h2><div id="insights"></div></div>
       <div class="card"><h2>לפי קטגוריה <small>מול ממוצע 3 חודשים</small></h2><div class="rows" id="cats"></div></div>
       <div class="card" id="fixcard"><h2>הוצאות קבועות <small>חוזרות כל חודש</small></h2><div id="fixedlist"></div></div>
@@ -314,7 +316,7 @@
       <div class="card" id="inccard" style="display:none"><h2>הכנסות החודש</h2><div id="inclist"></div></div>
       <div class="card fincta" id="fincta">
         <div><b>📄 תלוש משכורת או צילום מהבנק</b><div class="sub" id="fincsub">מעלים תלוש, צילום מסך מאפליקציית הבנק או קובץ עובר ושב – והאפליקציה מוסיפה לבד הכנסות, הוראות קבע, ביט ומזומן. קניות שכבר יש להן קבלה לא נספרות פעמיים.</div></div>
-        <div class="finbtns"><button id="finbtn">העלאה</button><button class="sec" id="stmtbtn2">דף פירוט אשראי</button></div>
+        <div class="finbtns"><button id="finbtn">העלאה</button><button class="sec" id="stmtbtn2">דף פירוט אשראי</button><button class="sec" id="tripadd">✈️ חופשה</button></div>
       </div>
       <input type="file" id="finfile" accept="image/*,application/pdf,.csv,.xlsx,.xls" multiple hidden>
       <div style="display:none"><div id="mtotal"></div><div id="mcompare"></div><div id="k-count"></div><div id="k-avg"></div><div id="k-year"></div><b id="binc"></b><b id="bexp"></b><i id="bbar"></i></div>
@@ -322,6 +324,16 @@
     </section>
 
     <!-- פירוט: קטגוריה → עסקים → רכישות -->
+    <section class="view" id="v-trip">
+      <div class="crumb"><button id="tback">→ חזרה</button><b id="ttitle"></b></div>
+      <div class="card hero"><div class="label" id="tlabel"></div><div class="big" id="ttotal"></div><div class="row" id="tmeta"></div></div>
+      <div class="card"><h2>על מה <small>לחיצה פותחת את הרכישות</small></h2><div class="rows" id="tgroups"></div></div>
+      <div class="card" id="tdays-card"><h2>לפי יום <small>בימי החופשה</small></h2><div class="bars sm" id="tdays"></div></div>
+      <div class="card"><h2>כל ההוצאות <small>לחיצה פותחת מוצרים</small></h2><div id="tlist"></div></div>
+      <div class="card"><div class="finbtns"><button class="sec" id="tedit">עריכת התאריכים</button><button class="sec" id="tdel">מחיקת החופשה</button></div>
+        <div class="sub" style="margin-top:8px">נכנסות לבד: כל הוצאה במטבע זר בימי החופשה, והזמנות מראש (טיסות, לינה, רכב) עד 3 חודשים לפני.</div></div>
+    </section>
+
     <section class="view" id="v-drill">
       <div class="crumb"><button id="back">→ חזרה</button><b id="dtitle"></b></div>
       <div class="card hero"><div class="label" id="dlabel"></div><div class="big" id="dtotal"></div><div class="row" id="dmeta"></div></div>
@@ -560,6 +572,7 @@ function load(json, fromCache) {
   FULL.purchases.forEach(p => { p.total = Number(p.total) || 0; p.date = String(p.date); });
   FULL.items.forEach(i => { i.price = Number(i.price) || 0; i.qty = Number(i.qty) || 0; i.units = Number(i.units) || 0; i.date = String(i.date); });
   FULL.donations.forEach(d => { d.total = Number(d.total) || 0; d.date = String(d.date); });
+  FULL.trips = FULL.trips || [];
   (FULL.tx = FULL.tx || []).forEach(t => { t.amount = Number(t.amount) || 0; t.date = String(t.date); });
   FULL.purchases.forEach(p => { p.gross = Number(p.gross) || p.total; p.voucher = Number(p.voucher) || 0; p.voucherFace = Number(p.voucherFace) || 0; });
   applyOwner();
@@ -1109,8 +1122,69 @@ function fixedMap(M) {
   Object.entries(by).forEach(([k, v]) => { const a = Object.values(v.m); if (a.length < 3) return; const md = median(a); if (Math.max(...a) <= md * 1.35 && Math.min(...a) >= md * 0.65) out[k] = { name: v.name, cat: v.cat, typ: md, n: a.length }; });
   return out;
 }
+// ===== חופשות =====
+const TRIPG = [['✈️ טיסות', p => p.docKind === 'ticket' || /el ?al|אל על|israir|ישראייר|arkia|ארקיע|wizz|ryanair|easyjet|aegean|airline|airways/i.test(p.merchant || '')],
+  ['🏨 לינה', p => /booking|airbnb|hotel|מלון|hostel|resort/i.test(p.merchant || '')],
+  ['🚗 רכב ותחבורה', p => /alamo|hertz|avis|sixt|europcar|budget|rent|taxi|uber|bolt/i.test(p.merchant || '') || p.category === 'תחבורה ודלק'],
+  ['🍽️ אוכל ומסעדות', p => p.category === 'מסעדות ובתי קפה'],
+  ['🛒 סופר', p => p.category === 'מזון' || p.category === 'אלכוהול'],
+  ['🎡 בילויים', p => p.category === 'בילוי ופנאי'],
+  ['🛍️ קניות', p => true]];
+const tripGroup = p => TRIPG.find(([, f]) => f(p))[0];
+const tripPs = t => FULL.purchases.filter(p => p.trip === t.id && p.total > 0);
+const dshort = d => +d.slice(8) + '.' + +d.slice(5, 7);
+function renderTripCard() {
+  const trips = (FULL.trips || []), today = new Date().toISOString().slice(0, 10);
+  const day = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
+  // החופשה הרלוונטית: עכשיו, בקרוב (עד חודש) או שהסתיימה בחודש האחרון
+  const t = trips.filter(t => day(t.start, today) <= 30 && day(today, t.end) <= 30).sort((a, b) => Math.abs(day(a.start, today)) - Math.abs(day(b.start, today)))[0];
+  const el = $('tripcard'); if (!t) { el.style.display = 'none'; return; }
+  const ps = tripPs(t), tot = sum(ps, p => p.total), n = day(t.end, t.start) + 1;
+  const st = today < t.start ? 'בעוד ' + day(t.start, today) + ' ימים' : today > t.end ? 'הסתיימה' : 'יום ' + (day(today, t.start) + 1) + ' מתוך ' + n;
+  const g = groupSum(ps, tripGroup, p => p.total);
+  el.style.display = '';
+  el.innerHTML = '<div class="tt"><b>🧳 ' + esc(t.name) + '</b><span class="meta">' + dshort(t.start) + '–' + dshort(t.end) + ' · ' + st + '</span></div>' +
+    '<div class="tbig">' + ils(tot) + '</div><div class="meta">' + (today <= t.end ? 'הוצאתם עד עכשיו' : 'סך הכול על החופשה') + ' · ' + ps.length + ' הוצאות ‹</div>' +
+    '<div class="chips">' + g.map(([k, v]) => '<span class="chip sm">' + k + ' ' + ils(v) + '</span>').join('') + '</div>';
+  el.onclick = () => openTrip(t.id);
+}
+let TRIP = null;
+function openTrip(id) { TRIP = id; renderTrip(); show('trip'); }
+function renderTrip() {
+  const t = (FULL.trips || []).find(x => x.id === TRIP); if (!t) return show('home');
+  const ps = tripPs(t).sort((a, b) => a.date.localeCompare(b.date)), tot = sum(ps, p => p.total);
+  const n = Math.round((new Date(t.end) - new Date(t.start)) / 864e5) + 1;
+  const during = ps.filter(p => p.date >= t.start && p.date <= t.end), pre = ps.filter(p => p.date < t.start);
+  $('ttitle').textContent = t.name; $('tlabel').textContent = dshort(t.start) + '–' + dshort(t.end) + ' · ' + n + ' ימים';
+  $('ttotal').textContent = ils(tot);
+  $('tmeta').innerHTML = '<span class="pill">שולם מראש: ' + ils(sum(pre, p => p.total)) + '</span><span class="pill">בחופשה: ' + ils(sum(during, p => p.total)) + '</span>' +
+    (during.length ? '<span class="pill">ממוצע ליום: ' + ils(sum(during, p => p.total) / n) + '</span>' : '') +
+    [...new Set(ps.map(p => p.orig).filter(Boolean).map(o => o.split(' ')[1]))].map(c => '<span class="pill">' + esc(c) + ' ' + sum(ps.filter(p => (p.orig || '').endsWith(c)), p => +p.orig.split(' ')[0]).toFixed(2) + '</span>').join('');
+  const g = groupSum(ps, tripGroup, p => p.total);
+  $('tgroups').innerHTML = g.map(([k, v], i) => '<div class="r" data-tg="' + esc(k) + '"><div class="name">' + k + '</div><div class="amt">' + ils(v) + '<span class="pct">' + Math.round(v / tot * 100) + '%</span></div><div class="track"><b style="width:' + Math.round(v / tot * 100) + '%;background:' + COLORS[i % COLORS.length] + '"></b></div></div>').join('');
+  document.querySelectorAll('#tgroups .r').forEach(r => r.onclick = () => { const k = r.dataset.tg; $('tlist').innerHTML = purchaseRows(ps.filter(p => tripGroup(p) === k)); bindRows('#tlist'); $('tlist').scrollIntoView({ behavior: 'smooth' }); });
+  const days = []; for (let i = 0; i < n; i++) days.push(new Date(new Date(t.start).getTime() + i * 864e5).toISOString().slice(0, 10));
+  const dv = days.map(d => sum(ps.filter(p => p.date === d), p => p.total)), dm = Math.max(1, ...dv);
+  $('tdays').innerHTML = days.map((d, i) => '<div class="bar"><b class="v">' + (dv[i] ? ils(dv[i]).replace('₪', '') : '') + '</b><i style="height:' + Math.max(3, dv[i] / dm * 80) + 'px"></i><em>' + dshort(d) + '</em></div>').join('');
+  $('tlist').innerHTML = purchaseRows([...ps].reverse()) || '<div class="empty">עוד אין הוצאות</div>'; bindRows('#tlist');
+}
+function bindRows(sel) { document.querySelectorAll(sel + ' .top').forEach(x => x.onclick = () => x.parentElement.classList.toggle('open')); }
+async function tripForm(t) {
+  const name = prompt('שם החופשה (למשל: קפריסין)', t ? t.name : ''); if (!name) return;
+  const start = prompt('תאריך יציאה (YYYY-MM-DD)', t ? t.start : new Date().toISOString().slice(0, 10)); if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '')) return toast('תאריך לא תקין', 3000, true);
+  const end = prompt('תאריך חזרה (YYYY-MM-DD)', t ? t.end : start); if (!/^\d{4}-\d{2}-\d{2}$/.test(end || '')) return toast('תאריך לא תקין', 3000, true);
+  const cur = prompt('מטבע ביעד (EUR / USD / GBP…)', t ? (t.currency || '') : 'EUR') || '';
+  const { error } = await SB.rpc('hh_trip_save', { p_id: t ? t.id : null, p: { name, start, end, currency: cur } });
+  if (error) return toast('השמירה נכשלה: ' + error.message, 4000, true);
+  toast('✓ נשמר'); boot();
+}
+$('tback').onclick = () => history.length && window.__nav && window.__nav.length ? show(window.__nav.pop(), true) : show('home');
+$('tedit').onclick = () => tripForm((FULL.trips || []).find(x => x.id === TRIP));
+$('tdel').onclick = async () => { if (!confirm('למחוק את החופשה? ההוצאות עצמן נשארות.')) return; await SB.rpc('hh_trip_delete', { p_id: TRIP }); toast('נמחק'); show('home'); boot(); };
+
 function renderBalance(M) {
   const now = new Date(), thisM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'), live = M === thisM;
+  renderTripCard();
   const recs = expRecs(M), FX = fixedMap(M);
   const isFix = r => FX[mKey(r.name)] || FIXCATS.has(r.cat);
   const fixNow = sum(recs.filter(isFix), r => r.amt), varNow = sum(recs.filter(r => !isFix(r)), r => r.amt);
@@ -1253,6 +1327,7 @@ document.addEventListener('click', async e => {
   toast('נמחק'); boot();
 });
 $('finbtn').onclick = () => $('finfile').click();
+$('tripadd').onclick = () => tripForm(null);
 $('finfile').onchange = async e => {
   const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
   try {
@@ -1277,8 +1352,10 @@ function row(name, val, tot, color, kind) {
 }
 
 // סכום ברכישה: קבלה ששולמה בתווים מציגה את הסכום המלא ומה מתוכו בתו (שכבר נספר בקניית התווים)
+const CURSYM = { EUR: '€', USD: '$', GBP: '£' };
+const origTxt = o => { const [v, c] = String(o).split(' '); return (CURSYM[c] || (c + ' ')) + Number(v).toFixed(2); };
 function amtHtml(p) {
-  const o = p.orig ? '<div class="meta">' + esc(p.orig) + '</div>' : '';
+  const o = p.orig ? '<div class="meta">שולם ' + esc(origTxt(p.orig)) + '</div>' : '';
   if (p.voucher > 0) {
     const cash = Math.max(0, p.gross - p.voucher);
     return '<span class="vpaid">' + ils2(p.gross) + '</span>' + o + '<div class="meta">🎟️ ' + ils2(p.voucher) + ' בתו' + (cash > 0.5 ? ' · נספר: ' + ils2(cash) : ' · לא נספר שוב') + '</div>';
@@ -1447,7 +1524,7 @@ async function watch(id, stmt) {
     if (st === 'done' && r.finance) toast(r.finance === 'payslip' ? (r.added ? '✓ התלוש נוסף כהכנסה' : 'התלוש הזה כבר רשום') : '✓ מהבנק: ' + (r.added || 0) + ' תנועות חדשות' + (r.linked ? ', ' + r.linked + ' כבר רשומות כקבלה' : '') + (r.skipped ? ', ' + r.skipped + ' היו כבר' : ''), 4500);
     else if (st === 'skipped' && r.why === 'not_finance') toast('לא זיהיתי תלוש או דף בנק בקובץ', 4000, true);
     else if (st === 'done' && r.duplicate) toast('הקבלה הזו כבר קיימת במערכת');
-    else if (st === 'done') toast(stmt ? '✓ נוספו ' + (r.charges || 0) + ' חיובים' : '✓ הקבלה נוספה למערכת' + (r.merchant ? ': ' + r.merchant : '') + (r.total ? ' · ' + ils2(r.total) : ''));
+    else if (st === 'done') toast(stmt ? '✓ נוספו ' + (r.charges || 0) + ' חיובים' : '✓ הקבלה נוספה למערכת' + (r.merchant ? ': ' + r.merchant : '') + (r.total ? ' · ' + (r.currency && r.currency !== 'ILS' ? (CURSYM[r.currency] || r.currency + ' ') + Number(r.total).toFixed(2) + (r.total_ils ? ' (' + ils2(r.total_ils) + ')' : '') : ils2(r.total)) : ''));
     else if (st === 'review') toast((stmt ? 'דף הפירוט' : 'הקבלה') + ' נשמר לבדיקה – לא הצלחנו לקרוא עד הסוף', 3500);
     else if (st === 'skipped') toast('זה לא נראה כמו קבלה – לא נוסף', 3500);
     else toast('הניתוח נכשל – נסו לסרוק שוב', 4000, true);
