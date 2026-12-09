@@ -1363,13 +1363,27 @@ function amtHtml(p) {
   if (p.voucherFace > 0) return ils2(p.total) + o + '<div class="meta">🎟️ קניית תווים בשווי ' + ils(p.voucherFace) + '</div>';
   return ils2(p.total) + o;
 }
+// שיוך ידני לחופשה: רכישה שלא נכנסה לבד (או שנכנסה בטעות) – לחיצה אחת
+function tripLink(p) {
+  const trips = FULL.trips || []; if (!trips.length || !(p.total > 0)) return '';
+  if (p.trip) return '<a href="#" class="tripx" data-pt="' + esc(p.id) + '" data-t="">🧳 הוצאה מהחופשה</a> · ';
+  const near = trips.find(t => p.date >= addDays(t.start, -90) && p.date <= addDays(t.end, 7)); if (!near) return '';
+  return '<a href="#" class="tripx" data-pt="' + esc(p.id) + '" data-t="' + esc(near.id) + '">🧳 שייך ל' + esc(near.name) + '</a> · ';
+}
+const addDays = (d, n) => new Date(new Date(d).getTime() + n * 864e5).toISOString().slice(0, 10);
+document.addEventListener('click', async e => {
+  const a = e.target.closest('.tripx'); if (!a) return; e.preventDefault(); e.stopPropagation();
+  const { error } = await SB.rpc('hh_purchase_trip', { p_id: a.dataset.pt, p_trip: a.dataset.t || null });
+  if (error) return toast('נכשל: ' + error.message, 4000, true);
+  toast(a.dataset.t ? '✓ נוסף לחופשה' : 'הוצא מהחופשה'); boot();
+});
 function purchaseRow(p) {
   const its = ITEMS_BY[p.id] || [];
   const itemsHtml = its.length ? its.map(i =>
     '<div class="it"><div>' + esc(i.name) + ' <span class="q">' + (i.unit === 'ק״ג' ? i.qty + ' ק״ג' : '×' + i.qty) + '</span></div><div>' + ils2(i.price) + '</div></div>').join('')
     : '<div class="it"><div class="q">אין פירוט מוצרים לרכישה הזו</div></div>';
   const link = '<div class="it">' + (p.link && /^https?:/.test(p.link) ? '<a href="' + esc(p.link) + '" target="_blank">למקור ←</a>' : '<span></span>') +
-    '<a href="#" class="edit" data-id="' + esc(p.id) + '">✏️ עריכה</a></div>';
+    '<span>' + tripLink(p) + '<a href="#" class="edit" data-id="' + esc(p.id) + '">✏️ עריכה</a></span></div>';
   return '<div class="p" data-id="' + esc(p.id) + '"><div class="top"><div><div class="m">' + esc(p.merchant) +
     (p.category === DON ? '<span class="tag">תרומה</span>' : '') + (p.review ? '<span class="tag warn">לבדיקה</span>' : '') + (p.refund === 'other' ? '<span class="tag warn">החזר – לא מקוזז' + (p.refundOf ? ' (קנייה מ־' + fmtDate(p.refundOf) + ')' : '') + '</span>' : '') +
     '</div><div class="meta">' + fmtDate(p.date) + ' · ' + esc(p.category) + (its.length ? ' · ' + its.length + ' מוצרים' : '') + '</div></div>' +
