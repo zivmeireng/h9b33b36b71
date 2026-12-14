@@ -259,6 +259,7 @@
 .mailrow button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:4px}
 .chg{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .chg:last-child{border-bottom:0}
+.tgl{display:flex;gap:10px;align-items:center;font-size:15px;margin:6px 0}.tgl input{width:22px;height:22px;flex:none}
 </style>
 </head>
 <body>
@@ -415,6 +416,10 @@
         <button class="sec" id="fshare">העתקת הזמנה</button>
         <div id="fmembers" style="margin-top:12px"></div>
       </div>
+      <div class="card" id="notifcard"><h2>🔔 התראות</h2>
+        <label class="tgl"><input type="checkbox" id="prefrec"> <span>התראה כשנרשמת קבלה חדשה מ-SMS או מהמייל</span></label>
+        <div class="hint">רק כשה-AI אישר שזו באמת קבלה, ורק לטלפון של מי שהקבלה שלו. סריקה מהאפליקציה לא שולחת התראה.</div>
+        <div class="hint"><b>הבאנר "מריץ אוטומציה" באייפון</b> מגיע מ-iOS, לא מ-OBILI. מכבים אותו פעם אחת: קיצורים ← אוטומציה ← "אוטומציית קבלות בסמס" ← לבחור "הפעלה מיידית" ולכבות את "הודעה בעת הפעלה".</div></div>
       <div class="card" id="mailcard"><h2>קבלות מהמייל</h2>
         <div class="sub">מחברים את ה-Gmail פעם אחת, והקבלות, החשבוניות והתרומות של השנה האחרונה נכנסות לבד. קריאה בלבד: לא שולחים, לא מוחקים ולא משנים נקרא/לא נקרא.</div>
         <div id="fmail"></div>
@@ -434,6 +439,7 @@
               <ol class="steps sub2"><li>לוחצים <b>"הוספת אוטומציית הסמסים"</b> ← "הוספת קיצור"</li><li>חוזרים לכאן ולוחצים <b>"הפעלה ראשונה"</b> (או בקיצורים: <b>▶</b> על "אוטומציית קבלות בסמס")</li><li>בכל בקשת הרשאה בוחרים <b>"אפשר תמיד"</b></li></ol>
               <div class="phbtns"><a class="btnlink" id="phautoadd" href="https://www.icloud.com/shortcuts/a1bf73a54d5e435da55fdde66c656fd0" target="_blank" rel="noopener">הוספת אוטומציית הסמסים</a></div>
               <div class="phbtns"><button class="sec" id="phauto">הפעלה ראשונה</button><button id="phautook">סיימתי ✓</button></div>
+              <div class="hint">בלי התראות מעצבנות: באותו מסך של האוטומציה בוחרים <b>"הפעלה מיידית"</b> ומכבים את <b>"הודעה בעת הפעלה"</b>.</div>
               <div class="hint">היתה לכם אוטומציה ישנה ל-SMS? מוחקים אותה (קיצורים ← אוטומציה ← החלקה שמאלה), כדי שכל הודעה לא תישלח פעמיים.</div></li>
           </ol>
           <button class="wizreset" id="phreset">משהו לא עובד? התחלה מחדש</button>
@@ -645,6 +651,7 @@ async function boot() {
   const me = await SB.rpc('hh_me');
   if (me.error) { if (!started) { screen('loading'); $('loading').innerHTML = '<div>שגיאה בטעינה</div><div class="sub">' + esc(me.error.message) + '</div>'; } return; }
   ME = me.data;
+  if ($('prefrec') && ME && ME.me) $('prefrec').checked = ME.me.push_receipts !== false;
   if (!ME) return screen('onboard');
   renderFamily();
   const r = await SB.rpc('hh_data');
@@ -850,6 +857,13 @@ $('vf-save').onclick = async () => {
 };
 
 // ----- התראות (Web Push) ותג על האייקון -----
+if ($('prefrec')) $('prefrec').onchange = async e => {
+  const on = e.target.checked;
+  const { error } = await SB.rpc('hh_push_prefs', { p_receipts: on });
+  if (error) { e.target.checked = !on; return toast('השמירה נכשלה', 3000, true); }
+  if (ME && ME.me) ME.me.push_receipts = on;
+  toast(on ? '✓ תקבלו התראה על כל קבלה חדשה' : '✓ בלי התראות על קבלות');
+};
 const VAPID = 'BJO8RJshIsJVsu0ebEpYsky9hfERV_xu4dfweu9U0XQHyi1HDV02wxR2eZQ2AW2BKJW3K0Sj0xHwTXkJUisLlJ4';
 let SWREG = null;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(r => { SWREG = r; pushUI(); }).catch(() => {});
@@ -872,7 +886,7 @@ function pushAsk() {
   if (!started) return setTimeout(pushAsk, 3000);
   pushAsk.shown = true;
   const o = document.createElement('div'); o.className = 'pushask';
-  o.innerHTML = '<div class="pa-box"><div class="pa-ic">🔔</div><b>להפעיל התראות?</b><div class="sub">שובר שעומד לפוג, שובר ששכחתם להשתמש בו, או קבלות מה-SMS שהפסיקו להגיע – נודיע לכם בזמן.</div>' +
+  o.innerHTML = '<div class="pa-box"><div class="pa-ic">🔔</div><b>להפעיל התראות?</b><div class="sub">קבלה חדשה שנרשמה, שובר שעומד לפוג, שובר ששכחתם להשתמש בו, או קבלות מה-SMS שהפסיקו להגיע – נודיע לכם בזמן.</div>' +
     '<button id="pa-yes">כן, להפעיל</button><button class="sec" id="pa-no">לא עכשיו</button></div>';
   document.body.appendChild(o);
   const close = () => o.remove();
