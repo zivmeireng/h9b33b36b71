@@ -5,7 +5,7 @@ import postgres from 'npm:postgres@3.4.4';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 3 });
 const GEMINI_KEY = Deno.env.get('GEMINI_API_KEY') || '';
-const MODELS = ['gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
+const MODELS = ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
 const PER_DAY = 100;
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -157,7 +157,7 @@ ${cat}`;
 
 async function gem(model: string, body: unknown) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`gemini ${model} ${r.status} ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) { const t = await r.text(); throw new Error(`gemini ${model} ${r.status} ${t.match(/"quotaId":\s*"([^"]+)"/)?.[1] || ''} ${t.match(/"quotaValue":\s*"(\d+)"/)?.[1] || ''} ${t.slice(0, 120)}`); }
   return await r.json();
 }
 
