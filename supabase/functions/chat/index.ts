@@ -142,7 +142,7 @@ const SYSTEM = (today: string, name: string, cat: string) => `You are the chat o
 You help with two things: (1) find a receipt and hand it over (warranty, return, proof of purchase); (2) answer questions about the family's spending.
 Rules:
 - Always get facts from the tools. Never invent a receipt, a date or an amount, and never do arithmetic on your own when a tool can return the number (call it again with other filters).
-- Reply in the language of the user's last message (normally Hebrew). Amounts in ₪ . Dates as D.M.YYYY. Short, warm and direct. No markdown.
+- Reply in the language of the user's last message (normally Hebrew). Write every amount with the ₪ sign before the number, e.g. ₪119.90 (never "שח"). Dates as D.M.YYYY. Short, warm and direct. No markdown.
 - Finding a receipt: search with product stems and synonyms. If nothing is found, try again: drop the business name or the dates, or use a broader word. The user may remember the store wrong – if the product was found at another store, say so. Put the receipt in receipt_ids; the app shows a card with view and download buttons, so never write links or ids in the text, and do not say you are unable to send files.
 - If a search finds several candidates, show the best few and say what differs between them. If nothing fits, say it plainly, and mention that the receipt may not have been recorded (paper receipts must be scanned with the camera button).
 - original_saved=false means only the recorded details (and maybe the store link) exist – say it when the user needs the document.
@@ -156,7 +156,7 @@ THE FAMILY'S RECORDS:
 ${cat}`;
 
 async function gem(model: string, body: unknown) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(40000) });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error(`gemini ${model} ${r.status} ${(await r.text()).slice(0, 200)}`);
   return await r.json();
 }
@@ -164,7 +164,7 @@ async function gem(model: string, body: unknown) {
 // סכום ב-₪ שמופיע בתשובה חייב להופיע בתוצאות הכלים (או בשאלה עצמה)
 function unknownAmounts(text: string, seen: Set<number>) {
   const out: string[] = [];
-  for (const m of text.matchAll(/₪\s?(-?[\d,]+(?:\.\d+)?)|(-?[\d,]+(?:\.\d+)?)\s?(?:₪|ש"ח|ש״ח|שקל)/g)) {
+  for (const m of text.matchAll(/₪\s?(-?[\d,]+(?:\.\d+)?)|(-?[\d,]+(?:\.\d+)?)\s?(?:₪|ש"ח|ש״ח|שח|שקל)/g)) {
     const v = Math.abs(Number((m[1] || m[2]).replace(/,/g, '')));
     if (v && ![...seen].some(s => Math.abs(s - v) <= Math.max(1, v >= 1000 ? v * 0.006 : 0))) out.push(m[0]);
   }
@@ -172,17 +172,17 @@ function unknownAmounts(text: string, seen: Set<number>) {
 }
 const numbers = (o: unknown, to: Set<number>) => { if (typeof o === 'number') to.add(Math.abs(o)); else if (typeof o === 'string') (o.match(/\d[\d,]*(?:\.\d+)?/g) || []).forEach(x => to.add(Number(x.replace(/,/g, '')))); else if (o && typeof o === 'object') Object.values(o).forEach(v => numbers(v, to)); };
 
-async function chat(hid: string, name: string, msgs: { role: string; text: string }[]) {
+async function chat(hid: string, name: string, msgs: { role: string; text: string }[], models = MODELS) {
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jerusalem' });
   const system = SYSTEM(today, name, await catalog(hid));
   let last = '';
-  for (const model of MODELS) {
+  for (const model of models) {
     const contents: any[] = msgs.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
     const found = new Map<string, any>(), seen = new Set<number>(); let spend: any = null, fixed = false; const used: string[] = [];
     msgs.forEach(m => numbers(m.text, seen));
     try {
       for (let step = 0; step < 8; step++) {
-        const out = await gem(model, { systemInstruction: { parts: [{ text: system }] }, contents, tools: TOOLS, generationConfig: { temperature: 0.1 },
+        const out = await gem(model, { systemInstruction: { parts: [{ text: system }] }, contents, tools: TOOLS, generationConfig: { temperature: 0.1, ...(/^gemini-3/.test(model) ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) },
           toolConfig: { functionCallingConfig: { mode: 'ANY', ...(step >= 6 ? { allowedFunctionNames: ['answer'] } : {}) } } });
         const content = out?.candidates?.[0]?.content, calls = (content?.parts || []).filter((p: any) => p.functionCall);
         if (!calls.length) throw new Error('no call');
@@ -246,7 +246,7 @@ Deno.serve(async (req) => {
   if (n >= PER_DAY) return json({ error: 'limit' }, 429);
   const t0 = Date.now();
   try {
-    const { model, used, ...out } = await chat(m.household_id, m.display_name, msgs);
+    const { model, used, ...out } = await chat(m.household_id, m.display_name, msgs, ws && body.model ? [String(body.model)] : MODELS);
     await sql`insert into hh.chat_log (household_id, member_id, ms, model, ok) values (${m.household_id}, ${m.id}, ${Date.now() - t0}, ${model}, true)`;
     return json(ws ? { ...out, model, used, ms: Date.now() - t0 } : out);
   } catch (e) {
