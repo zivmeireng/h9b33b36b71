@@ -5,7 +5,8 @@ import postgres from 'npm:postgres@3.4.4';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 3 });
 const GEMINI_KEY = Deno.env.get('GEMINI_API_KEY') || '';
-const MODELS = ['gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
+// רק המודלים הקלים: ל-gemini-3-flash-preview יש בחינם 5 בקשות בדקה, והן שמורות לקריאת צילומי קבלות (process). הוא כאן רק כמוצא אחרון.
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
 const PER_DAY = 100;
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -135,7 +136,7 @@ const TOOLS = [{ functionDeclarations: [
   { name: 'spending', description: 'Sum of spending with a breakdown. level "receipts" = whole receipts by the receipt category (same numbers as the app home page; use for general questions, a main category, a business or a trip). level "items" = single product lines inside receipts, across all receipts (use for products or narrow topics such as טיפוח, חיתולים, ביצים, clothes for kids). Donations are excluded unless categories includes "תרומה".',
     parameters: { type: 'OBJECT', properties: { level: { ...S, enum: ['receipts', 'items'] }, ...FILTERS, subcategories: A('exact subcategory names from the list – include ALL the relevant ones'), words: A('product stems, any match'), for_whom: { ...S, enum: ['ילדים', 'תינוקות', 'נשים', 'גברים', 'בית'] }, group_by: { ...S, enum: ['month', 'category', 'merchant', 'subcategory', 'product', 'member', 'trip', 'for_whom'] } }, required: ['level', 'group_by'] } },
   { name: 'other_data', description: 'Donations (with סעיף 46 and tax reporting), income, or voucher / gift card balances.', parameters: { type: 'OBJECT', properties: { kind: { ...S, enum: ['donations', 'income', 'vouchers'] }, from: S, to: S }, required: ['kind'] } },
-  { name: 'answer', description: 'Final answer to the user. Always finish with this.', parameters: { type: 'OBJECT', properties: { text: { ...S, description: 'the answer, plain Hebrew text, 1-4 short sentences, no markdown' }, receipt_ids: A('ids of the receipts to show as cards with a download button, best match first, max 6. Only receipts that really answer the request'), show_breakdown: { type: 'BOOLEAN', description: 'true to show the groups of the last spending result as a chart under the text' }, suggestions: A('up to 3 short natural follow-up questions the user may ask next') }, required: ['text'] } },
+  { name: 'answer', description: 'Final answer to the user. Always finish with this.', parameters: { type: 'OBJECT', properties: { text: { ...S, description: 'the answer, plain Hebrew text, 1-4 short sentences, no markdown' }, receipt_ids: A('ids of the receipts to show as cards with a download button, best match first, max 6. Only receipts that really answer the request'), show_breakdown: { type: 'BOOLEAN', description: 'false to hide the groups of the last spending result, which are shown as a chart under the text' }, suggestions: A('2-3 short natural follow-up questions, worded as the user would ask them, that the tools can answer') }, required: ['text', 'suggestions'] } },
 ] }];
 
 const SYSTEM = (today: string, name: string, cat: string) => `You are the chat of OBILI, a family expense app in Israel. You talk with ${name || 'a family member'}. Today is ${today} (Asia/Jerusalem). Weeks start on Sunday.
@@ -144,7 +145,7 @@ Rules:
 - Always get facts from the tools. Never invent a receipt, a date or an amount, and never do arithmetic on your own when a tool can return the number (call it again with other filters).
 - Reply in the language of the user's last message (normally Hebrew). Write every amount with the ₪ sign before the number, e.g. ₪119.90 (never "שח"). Dates as D.M.YYYY. Short, warm and direct. No markdown.
 - Finding a receipt: search with product stems and synonyms. If nothing is found, try again: drop the business name or the dates, or use a broader word. The user may remember the store wrong – if the product was found at another store, say so. Put the receipt in receipt_ids; the app shows a card with view and download buttons, so never write links or ids in the text, and do not say you are unable to send files.
-- If a search finds several candidates, show the best few and say what differs between them. If nothing fits, say it plainly, and mention that the receipt may not have been recorded (paper receipts must be scanned with the camera button).
+- If a search finds several candidates, show the best few and say what differs between them. If nothing fits, say it plainly, and show the closest related receipts if there are any. Mention that the receipt may not have been recorded (paper receipts must be scanned with the camera button).
 - original_saved=false means only the recorded details (and maybe the store link) exist – say it when the user needs the document.
 - Spending: pick level and filters that match the meaning. For a topic that spans several subcategories (e.g. טיפוח = cosmetics, hair, body, hygiene) pass all the fitting subcategories from the list, and say in a few words what you included. "חופשות" = trip "any" in the period; if no trip is recorded for it, also check category "בילוי ופנאי" with hotels/flights words, and say what was counted.
 - "החודש" = from the 1st of this month until today. "חודש שעבר", "השנה", "בקיץ" (June–August) etc. – convert to exact dates and state the period in the answer. A month that is not over must not be presented as a full month.
@@ -156,7 +157,7 @@ THE FAMILY'S RECORDS:
 ${cat}`;
 
 async function gem(model: string, body: unknown) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(12000) });
   if (!r.ok) { const t = await r.text(); throw new Error(`gemini ${model} ${r.status} ${t.match(/"quotaId":\s*"([^"]+)"/)?.[1] || ''} ${t.match(/"quotaValue":\s*"(\d+)"/)?.[1] || ''} ${t.slice(0, 120)}`); }
   return await r.json();
 }
@@ -198,7 +199,7 @@ async function chat(hid: string, name: string, msgs: { role: string; text: strin
               else {
                 const ids = list(a.receipt_ids, 6).filter(i => found.has(i));
                 return { model, used, text, receipts: ids.map(i => { const { _n, ...x } = found.get(i); return { ...x, link: /^https:/.test(x._link || '') ? x._link : null, _link: undefined }; }),
-                  breakdown: a.show_breakdown && spend && spend.groups.length > 1 ? { by: spend.group_by, total: spend.total, groups: spend.groups.slice(0, 12) } : null, suggestions: list(a.suggestions, 3) };
+                  breakdown: a.show_breakdown !== false && spend && spend.groups.length > 1 ? { by: spend.group_by, total: spend.total, groups: spend.groups.slice(0, 12) } : null, suggestions: list(a.suggestions, 3) };
               }
             }
           } else {

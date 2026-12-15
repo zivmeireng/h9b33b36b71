@@ -260,6 +260,41 @@
 .chg{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .chg:last-child{border-bottom:0}
 .tgl{display:flex;gap:10px;align-items:center;font-size:15px;margin:6px 0}.tgl input{width:22px;height:22px;flex:none}
+
+/* צ'אט */
+.askbar{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid #cfe4e1;border-radius:16px;padding:13px 14px;margin-bottom:14px;font:inherit;font-size:15px;color:var(--muted);text-align:start;cursor:pointer;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+.askbar b{color:var(--brand);font-weight:600}.askbar .ic{font-size:20px}
+body.chatting .owners,body.chatting header .month,body.chatting .fab,body.chatting .fab2,body.chatting .foot{display:none!important}
+body.chatting .wrap{padding-bottom:170px}
+.chead{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}.chead b{font-size:17px}.chead button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:8px 4px}
+.msg{max-width:86%;width:fit-content;border-radius:18px;padding:10px 14px;margin-bottom:10px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{background:var(--brand);color:#fff;border-end-start-radius:6px;margin-inline-end:auto}
+.msg.a{background:var(--card);border-end-end-radius:6px;margin-inline-start:auto;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+.msg.a.err{background:#fff4e0;color:#8a5300}
+.cx{margin:0 0 10px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.rc .t{display:flex;justify-content:space-between;gap:10px;font-weight:600}.rc .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.rc .hit{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;background:var(--brand-soft);color:var(--brand-dark);border-radius:10px;padding:6px 10px;margin-top:8px}
+.rc .btns{display:flex;gap:8px;margin-top:10px}.rc .btns button{flex:1;border:0;border-radius:12px;padding:11px;font:inherit;font-size:14px;font-weight:600;background:var(--brand);color:#fff;cursor:pointer}
+.rc .btns button.sec{background:var(--brand-soft);color:var(--brand)}
+.cbk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px}
+.dots{display:inline-flex;gap:4px;align-items:center}.dots i{width:7px;height:7px;border-radius:50%;background:var(--brand);opacity:.3;animation:dt 1.1s infinite}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}@keyframes dt{30%{opacity:1}}
+.cbar{position:fixed;inset-inline:0;bottom:calc(62px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%);padding:16px 14px 10px;z-index:20}
+.cbar form{max-width:692px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:24px;padding:6px 6px 6px 6px;box-shadow:0 4px 14px rgba(20,30,60,.09)}
+.cbar textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;font:inherit;font-size:16px;line-height:1.4;padding:9px 10px;max-height:120px;color:var(--ink)}
+.cbar button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:19px;cursor:pointer}.cbar button:disabled{opacity:.4}
+.csug{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}.csug button{border:1px solid #cfe4e1;background:#fff;color:var(--brand-dark);border-radius:16px;padding:9px 13px;font:inherit;font-size:13.5px;cursor:pointer;text-align:start}
+.rcptbtn{color:var(--brand);font-weight:600}
+/* צפייה בקבלה */
+.rv{position:fixed;inset:0;z-index:55;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}.rv.on{display:flex}
+.rv .h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}.rv .h b{font-size:16px}.rv .h .sub{margin-top:1px}
+.rv .h button{border:0;background:var(--brand-soft);color:var(--brand);width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer;flex:none}
+.rv .docs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 0}.rv .docs .chip{flex:none;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv .v{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}.rv .v img,.rv .v canvas{display:block;width:100%;max-width:760px;height:auto;margin:0 auto 10px;border-radius:8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.rv .fr{direction:ltr;max-width:760px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.12)}.rv iframe{border:0;display:block;transform-origin:0 0}
+.rv .det{max-width:560px;margin:0 auto}
+.rv .f{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.rv .f button,.rv .f a{flex:1;text-align:center;border:0;border-radius:12px;padding:13px 8px;font:inherit;font-size:15px;font-weight:600;background:var(--brand);color:#fff;cursor:pointer}.rv .f .sec{background:var(--brand-soft);color:var(--brand)}.rv .f button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -299,6 +334,7 @@
       <a class="banner" id="revbanner" style="display:none"></a>
       <a class="banner mailb" id="mailbanner" style="display:none"></a>
       <div class="banner" id="installbanner" style="display:none">📲 כדי שזה יהיה אפליקציה: כפתור השיתוף ← "הוספה למסך הבית". האפליקציה תיפתח כבר מחוברת.</div>
+      <button class="askbar" id="askbar"><span class="ic">💬</span><span><b>שאלו אותי</b> · "הקבלה של הטרמפולינה", "כמה על טיפוח?"</span></button>
       <div class="card hero bal" id="balcard">
         <div class="label" id="blabel">נשאר להוציא החודש</div>
         <div class="big" id="bnet"></div>
@@ -402,6 +438,13 @@
       <div class="card"><h2>המוצרים שאני הכי קונה</h2><div class="chips" id="topitems"></div></div>
     </section>
 
+    <!-- צ'אט: חיפוש קבלות ושאלות -->
+    <section class="view" id="v-chat">
+      <div class="chead"><b>מה לחפש?</b><button id="cclear" style="display:none">שיחה חדשה</button></div>
+      <div id="cmsgs" aria-live="polite"></div>
+      <div class="cbar"><form id="cform2"><textarea id="cq" rows="1" maxlength="1000" placeholder="קבלה למצוא או שאלה על ההוצאות" aria-label="שאלה" enterkeyhint="send"></textarea><button id="csend" aria-label="שליחה">↑</button></form></div>
+    </section>
+
     <!-- תרומות -->
     <section class="view" id="v-don">
       <div class="card"><h2>תרומות לפי שנה <small id="dfolder"></small></h2><div id="dyears"></div></div>
@@ -472,6 +515,7 @@
   </div>
 </div>
 
+<div class="rv" id="rv" role="dialog" aria-label="קבלה"><div class="h"><div><b id="rv-t"></b><div class="sub" id="rv-s"></div></div><button id="rv-x" aria-label="סגירה">✕</button></div><div class="docs" id="rv-d"></div><div class="v" id="rv-v"></div><div class="f" id="rv-f"></div></div>
 <div class="modal" id="partsm"><div class="sheet">
   <h3>הקבלה לפני שליחה</h3>
   <div class="hint">קבלה ארוכה? מצלמים אותה בחלקים מלמעלה למטה, כדאי שכל חלק יחפוף מעט לקודם.</div>
@@ -520,7 +564,8 @@
 <nav class="tabs" id="tabs" style="display:none">
   <button class="on" data-v="home"><span>◔</span>סקירה</button>
   <button data-v="list"><span>☰</span>רכישות</button>
-  <button data-v="search"><span>⌕</span>חיפוש מוצר</button>
+  <button data-v="chat"><span>✦</span>צ'אט</button>
+  <button data-v="search"><span>⌕</span>מוצרים</button>
   <button data-v="don"><span>♡</span>תרומות</button>
   <button data-v="fam"><span>⌂</span>משפחה</button>
 </nav>
@@ -641,7 +686,7 @@ async function boot() {
       const r = await SB.auth.verifyOtp({ token_hash: decodeURIComponent(ho), type: 'magiclink' });
       if (!r.error) return boot();
     }
-    LSset('hh_data', null); return showLogin();
+    LSset('hh_data', null); LSset('hh_chat', null); return showLogin();
   }
   $('femail').textContent = session.user.email || '';
   if (location.hash || location.search) history.replaceState(null, '', location.pathname); // כתובת נקייה – כך גם 'הוספה למסך הבית' שומרת כתובת תקינה
@@ -1017,7 +1062,7 @@ $('fmail').onclick = async e => {
 (() => { const q = new URLSearchParams(location.search).get('gmail'); if (!q) return;
   history.replaceState(null, '', location.pathname);
   setTimeout(() => toast(q === 'ok' ? '✓ ה-Gmail חובר – הקבלות של השנה האחרונה נכנסות ברקע' : 'החיבור ל-Gmail לא הושלם', 4000, q !== 'ok'), 800); })();
-const logout = async e => { e && e.preventDefault(); await SB.auth.signOut(); ['hh_data', 'hh_owner'].forEach(k => LSset(k, null)); location.reload(); };
+const logout = async e => { e && e.preventDefault(); await SB.auth.signOut(); ['hh_data', 'hh_owner', 'hh_chat'].forEach(k => LSset(k, null)); location.reload(); };
 $('logout2').onclick = logout;
 SB.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !started && $('login').style.display !== 'none') { screen('loading'); boot(); } });
 boot();
@@ -1059,6 +1104,7 @@ function show(v, isBack) {
   const NAV = window.__nav || (window.__nav = []);
   if (!isBack && curV && curV !== 'v-' + v) { NAV.push(curV.slice(2)); if (NAV.length > 20) NAV.shift(); }
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.body.classList.toggle('chatting', v === 'chat'); if (v === 'chat') chatOpen();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0, 0);
 }
@@ -1396,7 +1442,7 @@ function purchaseRow(p) {
   const itemsHtml = its.length ? its.map(i =>
     '<div class="it"><div>' + esc(i.name) + ' <span class="q">' + (i.unit === 'ק״ג' ? i.qty + ' ק״ג' : '×' + i.qty) + '</span></div><div>' + ils2(i.price) + '</div></div>').join('')
     : '<div class="it"><div class="q">אין פירוט מוצרים לרכישה הזו</div></div>';
-  const link = '<div class="it">' + (p.link && /^https?:/.test(p.link) ? '<a href="' + esc(p.link) + '" target="_blank">למקור ←</a>' : '<span></span>') +
+  const link = '<div class="it">' + srcLink(p) +
     '<span>' + tripLink(p) + '<a href="#" class="edit" data-id="' + esc(p.id) + '">✏️ עריכה</a></span></div>';
   return '<div class="p" data-id="' + esc(p.id) + '"><div class="top"><div><div class="m">' + esc(p.merchant) +
     (p.category === DON ? '<span class="tag">תרומה</span>' : '') + (p.review ? '<span class="tag warn">לבדיקה</span>' : '') + (p.refund === 'other' ? '<span class="tag warn">החזר – לא מקוזז' + (p.refundOf ? ' (קנייה מ־' + fmtDate(p.refundOf) + ')' : '') + '</span>' : '') +
@@ -1733,6 +1779,167 @@ fetch('kabalot.shortcut', { method: 'HEAD' }).then(r => { if (r.ok) document.que
 { const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
   if (ios) $('guide-android').style.display = 'none'; else if (and) { $('guide-ios').style.display = 'none'; $('guide-android').style.display = ''; } else $('guide-android').style.display = ''; }
 
+
+// ===== הקבלה עצמה: צפייה, הורדה ושיתוף =====
+function srcLink(p) { return p.file || /^https?:/.test(p.link || '') ? '<a href="#" class="rcptbtn" data-rc="' + esc(p.id) + '">🧾 הקבלה</a>' : '<span></span>'; }
+document.addEventListener('click', e => { const a = e.target.closest('[data-rc]'); if (!a) return; e.preventDefault(); e.stopPropagation(); openReceipt(a.dataset.rc); });
+const LIBS = {};
+const lib = u => LIBS[u] = LIBS[u] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete LIBS[u]; no(new Error('אין חיבור')); }; document.head.appendChild(s); });
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+async function pdfPages(blob, box) {
+  await lib(CDN + 'pdfjs-dist@3.11.174/build/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + 'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false, cMapUrl: CDN + 'pdfjs-dist@3.11.174/cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'pdfjs-dist@3.11.174/standard_fonts/' }).promise;
+  for (let i = 1; i <= Math.min(pdf.numPages, 20); i++) {
+    const pg = await pdf.getPage(i), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(1500 / v1.width, Math.sqrt(1.4e7 / (v1.width * v1.height))) });
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; box.appendChild(c);
+    await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  }
+}
+// מייל / דף קבלה: מוצג במסגרת סגורה – בלי סקריפטים ובלי שום פנייה לרשת (גם לא תמונות מעקב)
+const LOCK = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:"><style>img:not([src^="data:"]){display:none!important}</style>';
+function htmlView(txt, box) {
+  return new Promise(ok => {
+    const w = document.createElement('div'); w.className = 'fr'; const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-same-origin'); f.setAttribute('scrolling', 'no'); w.appendChild(f); box.appendChild(w);
+    const W = w.clientWidth || 360; f.style.width = W + 'px'; f.style.height = '400px';
+    f.onload = () => {
+      const d = f.contentDocument, need = Math.min(Math.max(d.documentElement.scrollWidth, d.body.scrollWidth, W), 1100), k = W / need;
+      f.style.width = need + 'px'; const H = Math.max(d.body.scrollHeight, d.documentElement.offsetHeight) + 12;
+      f.style.height = H + 'px'; f.style.transform = 'scale(' + k + ')'; w.style.height = H * k + 'px'; ok(f);
+    };
+    f.srcdoc = LOCK + txt;
+  });
+}
+async function htmlPdf(f) {
+  await Promise.all([lib(CDN + 'html2canvas@1.4.1/dist/html2canvas.min.js'), lib(CDN + 'jspdf@2.5.1/dist/jspdf.umd.min.js')]);
+  const b = f.contentDocument.body, w = f.offsetWidth, h = f.offsetHeight;
+  const c = await html2canvas(b, { scale: Math.min(2, Math.sqrt(1.5e7 / (w * h))), width: w, height: h, windowWidth: w, windowHeight: h, backgroundColor: '#fff', logging: false });
+  const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }), M = 8, PW = 210 - M * 2, PH = 297 - M * 2, px = Math.floor(c.width * PH / PW);
+  for (let y = 0, i = 0; y < c.height; y += px, i++) {
+    const s = document.createElement('canvas'), sh = Math.min(px, c.height - y); s.width = c.width; s.height = sh;
+    s.getContext('2d').drawImage(c, 0, y, c.width, sh, 0, 0, c.width, sh);
+    if (i) pdf.addPage(); pdf.addImage(s.toDataURL('image/jpeg', .88), 'JPEG', M, M, PW, sh * PW / c.width);
+  }
+  return pdf.output('blob');
+}
+let RV = 0;
+const ROLE = { pdf: 'PDF', photo: 'צילום', page: 'קבלה דיגיטלית', email: 'המייל', text: 'SMS' };
+const digiPdf = l => { const m = String(l || '').match(/^https:\/\/digi(?:-api)?\.rami-levy\.co\.il\/(?:api\/client\/documents\/)?([\w-]+)$/); return m ? 'https://digi.rami-levy.co.il/api/receipts/' + m[1] + '/pdf' : ''; };
+async function openReceipt(id) {
+  const run = ++RV, p = (FULL && FULL.purchases.find(x => x.id === id)) || { id };
+  $('rv-t').textContent = p.merchant || 'קבלה'; $('rv-s').textContent = [fmtDate(p.date), p.gross ? ils2(p.gross) : ''].filter(Boolean).join(' · ');
+  $('rv-d').innerHTML = $('rv-f').innerHTML = ''; $('rv-v').innerHTML = '<div class="empty">פותח את הקבלה…</div>';
+  if (!$('rv').classList.contains('on')) history.pushState({ rv: 1 }, '');
+  $('rv').classList.add('on'); document.body.classList.add('noscroll');
+  const { data: r, error } = await SB.rpc('hh_receipt', { p_id: id });
+  if (run !== RV) return;
+  if (error || !r) { $('rv-v').innerHTML = '<div class="empty">הקבלה לא נטענה. בדקו את החיבור ונסו שוב.</div>'; return; }
+  if (!p.merchant) { $('rv-t').textContent = r.merchant || 'קבלה'; $('rv-s').textContent = fmtDate(r.date); }
+  const docs = [], ph = r.files.filter(f => f.role === 'photo');
+  r.files.forEach(f => { if (f.role !== 'photo') docs.push({ role: f.role, title: f.title, files: [f] }); else if (f === ph[0]) docs.push({ role: 'photo', files: ph }); });
+  const official = digiPdf(r.link), ext = /^https?:/.test(r.link || '') ? r.link.replace('digi-api.rami-levy.co.il/api/client/documents/', 'digi.rami-levy.co.il/') : '';
+  if (!docs.length) {
+    const its = (FULL ? FULL.items : []).filter(i => i.pid === id);
+    $('rv-v').innerHTML = '<div class="det"><div class="card"><div class="sub">' + (r.pending ? 'המקור עוד נשמר – אפשר לנסות שוב בעוד כמה דקות.' : official || ext ? 'המקור לא שמור ב-OBILI. אפשר לפתוח אותו אצל העסק, ואלה הפרטים שנרשמו:' : 'אין מסמך מקורי לרכישה הזו. אלה הפרטים שנרשמו:') + '</div></div><div class="card">' +
+      (its.map(i => '<div class="it"><div>' + esc(i.name) + '</div><div>' + ils2(i.price) + '</div></div>').join('') || '<div class="empty">אין פירוט מוצרים</div>') + '</div></div>';
+    $('rv-f').innerHTML = (official ? '<a href="' + esc(official) + '" target="_blank" rel="noopener">⬇ PDF רשמי</a>' : '') + (ext ? '<a class="' + (official ? 'sec' : '') + '" href="' + esc(ext) + '" target="_blank" rel="noopener">לקבלה המקורית</a>' : '');
+    return;
+  }
+  const open = async n => {
+    const my = ++RV, d = docs[n], box = $('rv-v'); box.innerHTML = '<div class="empty">טוען…</div>'; $('rv-f').innerHTML = '';
+    $('rv-d').innerHTML = docs.length > 1 ? docs.map((x, i) => '<button class="chip' + (i === n ? ' on' : '') + '" data-i="' + i + '">' + esc(ROLE[x.role] + (docs.filter(y => y.role === x.role).length > 1 ? ' ' + (docs.slice(0, i + 1).filter(y => y.role === x.role).length) : '')) + '</button>').join('') : '';
+    $('rv-d').onclick = e => { const c = e.target.closest('.chip'); if (c) open(+c.dataset.i); };
+    try {
+      const blobs = await Promise.all(d.files.map(async f => { const q = await SB.storage.from('receipts').download(f.path); if (q.error) throw q.error; return new Blob([q.data], { type: f.mime }); }));
+      if (my !== RV) return; box.innerHTML = '';
+      const base = ((r.merchant || 'קבלה') + ' ' + r.date).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim();
+      let files;
+      const foot = busy => {
+        if (my !== RV) return;
+        const can = files && navigator.canShare && navigator.canShare({ files });
+        $('rv-f').innerHTML = busy ? '<button disabled>מכין קובץ…</button>' : (IOS && can ? '<button id="rv-sh">שמירה / שיתוף</button>' : '<button id="rv-dl">⬇ הורדה</button>' + (can ? '<button id="rv-sh" class="sec">שיתוף</button>' : '')) + (official && d.role !== 'pdf' ? '<a class="sec" href="' + esc(official) + '" target="_blank" rel="noopener">PDF רשמי</a>' : '');
+        if ($('rv-sh')) $('rv-sh').onclick = () => navigator.share({ files, title: base }).catch(e => { if (e.name !== 'AbortError') saveFiles(files); });
+        if ($('rv-dl')) $('rv-dl').onclick = () => saveFiles(files);
+      };
+      if (d.role === 'photo') {
+        blobs.forEach(b => { const im = new Image(); im.alt = 'צילום הקבלה'; im.src = URL.createObjectURL(b); im.onload = () => URL.revokeObjectURL(im.src); box.appendChild(im); });
+        files = blobs.map((b, i) => new File([b], base + (blobs.length > 1 ? ' ' + (i + 1) : '') + '.' + ({ 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' }[b.type] || 'jpg'), { type: b.type })); foot();
+      } else if (d.role === 'pdf') {
+        files = [new File(blobs, base + '.pdf', { type: 'application/pdf' })]; foot();
+        await pdfPages(blobs[0], box).catch(() => { if (my === RV) box.innerHTML = '<div class="empty">התצוגה לא זמינה, אבל אפשר להוריד את הקובץ.</div>'; });
+      } else {
+        foot(true); const f = await htmlView(await blobs[0].text(), box); if (my !== RV) return;
+        try { files = [new File([await htmlPdf(f)], base + '.pdf', { type: 'application/pdf' })]; } catch (e) { files = [new File(blobs, base + '.html', { type: 'text/html' })]; }
+        foot();
+      }
+    } catch (e) { if (my === RV) box.innerHTML = '<div class="empty">הקובץ לא נטען. בדקו את החיבור ונסו שוב.</div>'; }
+  };
+  open(0);
+}
+function saveFiles(files) { files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }, i * 400)); }
+function closeReceipt() { if (!$('rv').classList.contains('on')) return; RV++; $('rv').classList.remove('on'); document.body.classList.remove('noscroll'); $('rv-v').innerHTML = ''; }
+$('rv-x').onclick = () => { if (history.state && history.state.rv) history.back(); else closeReceipt(); };
+window.addEventListener('popstate', closeReceipt);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('rv').classList.contains('on')) $('rv-x').click(); });
+
+// ===== צ'אט =====
+let CHAT = null, CBUSY = false;
+const CSTART = ['תמצא לי קבלה שאני צריך לאחריות', 'כמה הוצאנו על טיפוח השנה?', 'כמה עלתה החופשה האחרונה?', 'על מה הלך הכי הרבה כסף החודש?'];
+function chatOpen() {
+  if (!CHAT) { try { const c = JSON.parse(LS('hh_chat') || '{}'); CHAT = ME && ME.me && c.m === ME.me.id ? c.l : []; } catch (e) { CHAT = []; } }
+  drawChat();
+}
+const saveChat = () => { CHAT = CHAT.slice(-30); if (ME && ME.me) LSset('hh_chat', JSON.stringify({ m: ME.me.id, l: CHAT })); };
+function rcCard(r) {
+  const hits = (r.matching_items || []).slice(0, 4), am = n => '₪' + Number(n || 0).toLocaleString('he-IL', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  return '<div class="rc"><div class="t"><div>' + esc(r.merchant) + '</div><div>' + am(r.total) + '</div></div><div class="meta">' + fmtDate(r.date) + (r.original ? ' · ' + esc(r.original) : '') + (r.receipt_no ? ' · מס׳ ' + esc(r.receipt_no) : '') + '</div>' +
+    hits.map(h => '<div class="hit"><span>' + esc(h.name) + '</span><b>' + am(h.price) + '</b></div>').join('') +
+    '<div class="btns"><button data-rc="' + esc(r.id) + '">' + (r.original_saved ? '🧾 צפייה והורדה' : r.link ? '🧾 לקבלה המקורית' : '🧾 פרטי הרכישה') + '</button></div></div>';
+}
+function drawChat() {
+  const box = $('cmsgs'), last = CHAT[CHAT.length - 1];
+  $('cclear').style.display = CHAT.length ? '' : 'none';
+  box.innerHTML = CHAT.map(m => {
+    if (m.role === 'user') return '<div class="msg u">' + esc(m.text) + '</div>';
+    const b = m.breakdown, mx = b ? Math.max(1, ...b.groups.map(g => Math.abs(g.amount))) : 1;
+    const lbl = k => b.by === 'month' && /^\d{4}-\d{2}$/.test(k) ? mName(k) : k;
+    return '<div class="msg a' + (m.err ? ' err' : '') + '">' + esc(m.text) + '</div>' +
+      (m.receipts && m.receipts.length ? '<div class="cx">' + m.receipts.map(rcCard).join('') + '</div>' : '') +
+      (b ? '<div class="cx cbk">' + b.groups.map(g => '<div class="prow"><div>' + esc(lbl(g.name)) + '</div><div>' + ils(g.amount) + '</div><div class="pb"><i style="width:' + Math.round(Math.max(0, g.amount) / mx * 100) + '%"></i></div></div>').join('') + '</div>' : '');
+  }).join('') + (CBUSY ? '<div class="msg a"><span class="dots" aria-label="מחפש"><i></i><i></i><i></i></span></div>' : '') +
+    (!CHAT.length ? '<div class="msg a">אפשר לבקש קבלה לפי מוצר, חנות או תאריך, או לשאול כמה יצא על משהו ובאיזו תקופה.</div>' : '');
+  const sg = CBUSY ? [] : !CHAT.length ? CSTART : last.retry ? ['לנסות שוב'] : (last.suggestions || []);
+  if (sg.length) { box.insertAdjacentHTML('beforeend', '<div class="csug">' + sg.map(x => '<button type="button">' + esc(x) + '</button>').join('') + '</div>');
+    box.querySelectorAll('.csug button').forEach((b, i) => b.onclick = () => { if (last && last.retry) { const q = CHAT[CHAT.length - 2].text; CHAT.splice(-2); ask(q); } else ask(sg[i]); }); }
+  if ($('v-chat').classList.contains('on') && CHAT.length) requestAnimationFrame(() => {
+    const us = box.querySelectorAll('.msg.u'), u = us[us.length - 1]; if (u) window.scrollTo({ top: u.getBoundingClientRect().top + scrollY - 70 });
+  });
+}
+async function ask(q) {
+  q = (q || '').trim(); if (!q || CBUSY) return;
+  if (!CHAT) CHAT = [];
+  CHAT.push({ role: 'user', text: q }); CBUSY = true; $('csend').disabled = true; $('cq').value = ''; cqSize(); drawChat();
+  const conv = CHAT; let m;
+  try {
+    const { data, error } = await SB.functions.invoke('chat', { body: { messages: CHAT.filter(x => !x.err).slice(-11).map(x => ({ role: x.role, text: x.text + (x.receipts && x.receipts.length ? '\n[הוצגו קבלות: ' + x.receipts.map(r => r.merchant + ' ' + r.date + ' ₪' + r.total).join('; ') + ']' : '') })) } });
+    if (error) throw error;
+    m = { role: 'model', text: data.text, receipts: data.receipts, breakdown: data.breakdown, suggestions: data.suggestions };
+  } catch (e) {
+    const st = e && e.context && e.context.status;
+    m = { role: 'model', err: 1, retry: st !== 429, text: st === 429 ? 'הגעתם למספר השאלות היומי. אפשר להמשיך מחר, ובינתיים לחפש ב"מוצרים".' : st === 503 ? 'העוזר עמוס כרגע. נסו שוב בעוד רגע.' : 'לא הצלחתי להתחבר. בדקו את האינטרנט ונסו שוב.' };
+  }
+  CBUSY = false; $('csend').disabled = false;
+  if (CHAT === conv) { CHAT.push(m); saveChat(); }
+  drawChat();
+}
+const cqSize = () => { const t = $('cq'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; };
+$('cq').oninput = cqSize;
+$('cq').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($('cq').value); } };
+$('cform2').onsubmit = e => { e.preventDefault(); ask($('cq').value); };
+$('cclear').onclick = () => { CHAT = []; saveChat(); drawChat(); };
+$('askbar').onclick = () => { show('chat'); $('cq').focus(); };
+
 function EDIT_LINK(p) { return '<a href="#" class="edit" data-id="' + esc(p.id) + '">✏️ עריכה</a>'; }
 // כמה הזמנות מאותו עסק באותו יום (למשל AliExpress) – שורה אחת עם פירוט לפי הזמנה
 function purchaseRows(list) {
@@ -1751,7 +1958,7 @@ function groupRow(g) {
     const its = ITEMS_BY[p.id] || [];
     return '<div class="grp-h" data-pid="' + esc(p.id) + '"><span>הזמנה ' + (i + 1) + (p.review ? ' · לבדיקה' : '') + '</span><span>' + ils2(p.total) + '</span></div>' +
       (its.length ? its.map(it => '<div class="it"><div>' + esc(it.name) + ' <span class="q">' + (it.unit === 'ק״ג' ? it.qty + ' ק״ג' : '×' + it.qty) + '</span></div><div>' + ils2(it.price) + '</div></div>').join('') : '<div class="it"><div class="q">אין פירוט מוצרים</div></div>') +
-      (p.link && /^https?:/.test(p.link) ? '<div class="it"><a href="' + esc(p.link) + '" target="_blank">למקור ←</a>' + EDIT_LINK(p) + '</div>' : (EDIT_LINK(p) ? '<div class="it"><span></span>' + EDIT_LINK(p) + '</div>' : ''));
+      '<div class="it">' + srcLink(p) + EDIT_LINK(p) + '</div>';
   }).join('');
   const p0 = g[0];
   return '<div class="p" data-id="' + esc(p0.id) + '"><div class="top"><div><div class="m">' + esc(p0.merchant) + '<span class="tag">' + g.length + ' הזמנות</span>' +
