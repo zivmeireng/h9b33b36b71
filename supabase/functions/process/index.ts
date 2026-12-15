@@ -471,6 +471,9 @@ Deno.serve(async (req) => {
       if (row.kind === 'sms' && r.status === 'skipped')   // פרטיות: הודעה שאינה כספית לא נשמרת – רק טביעת אצבע למניעת כפילות
         await sql`update hh.inbox set status = 'skipped', payload = ${sql.json({ kind: 'sms', _fp: row.payload?._fp || null, scrubbed: true })},
           result = ${sql.json({ why: (r.result as any)?.why || (r.result as any)?.type || 'not_receipt' })}, processed_at = now() where id = ${row.id}`;
+      else if (row.kind === 'email' && r.status === 'skipped' && (r.result as any)?.type === 'not_receipt')   // גם מייל שאינו קבלה לא נשמר (מדיניות הפרטיות) – רק מזהה ההודעה
+        await sql`update hh.inbox set status = 'skipped', payload = ${sql.json({ kind: 'email', id: row.payload?.id || null, scrubbed: true })},
+          result = ${sql.json({ type: 'not_receipt', why: 'not_receipt' })}, processed_at = now() where id = ${row.id}`;
       else await sql`update hh.inbox set status = ${r.status}, result = ${sql.json(r.result ?? {})}, processed_at = now() where id = ${row.id}`;
       out.push({ id: row.id, status: r.status });
     } catch (e) {
