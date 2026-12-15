@@ -262,11 +262,14 @@
 .tgl{display:flex;gap:10px;align-items:center;font-size:15px;margin:6px 0}.tgl input{width:22px;height:22px;flex:none}
 
 /* צ'אט */
-.askbar{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid #cfe4e1;border-radius:16px;padding:13px 14px;margin-bottom:14px;font:inherit;font-size:15px;color:var(--muted);text-align:start;cursor:pointer;box-shadow:0 1px 3px rgba(20,30,60,.06)}
-.askbar b{color:var(--brand);font-weight:600}.askbar .ic{font-size:20px}
-body.chatting .owners,body.chatting header .month,body.chatting .fab,body.chatting .fab2,body.chatting .foot{display:none!important}
-body.chatting .wrap{padding-bottom:170px}
-.chead{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}.chead b{font-size:17px}.chead button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:8px 4px}
+.cfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;height:54px;min-width:54px;padding:0;border:1.5px solid rgba(191,167,117,.75);border-radius:27px 27px 8px 27px;background:#fff;color:var(--brand-dark);font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(21,48,47,.24);transition:transform .15s}
+.cfab:active{transform:scale(.94)}.cfab svg{flex:none;width:51px;height:51px;padding:11px}
+.cfab span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .45s ease,opacity .3s,padding .45s}.cfab.hint span{max-width:190px;opacity:1;padding-inline-end:18px}
+.wrap{padding-bottom:150px!important}
+@media (prefers-reduced-motion:reduce){.cfab,.cfab span{transition:none}}
+body.chatting .owners,body.chatting header .month,body.chatting .fab,body.chatting .cfab,body.chatting .fab2,body.chatting .foot{display:none!important}
+body.chatting .wrap{padding-bottom:170px!important}
+.chead{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}.chead b{font-size:17px}.chead #cclear{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:8px 4px}
 .msg{max-width:86%;width:fit-content;border-radius:18px;padding:10px 14px;margin-bottom:10px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.u{background:var(--brand);color:#fff;border-end-start-radius:6px;margin-inline-end:auto}
 .msg.a{background:var(--card);border-end-end-radius:6px;margin-inline-start:auto;box-shadow:0 1px 3px rgba(20,30,60,.06)}
@@ -334,7 +337,6 @@ body.chatting .wrap{padding-bottom:170px}
       <a class="banner" id="revbanner" style="display:none"></a>
       <a class="banner mailb" id="mailbanner" style="display:none"></a>
       <div class="banner" id="installbanner" style="display:none">📲 כדי שזה יהיה אפליקציה: כפתור השיתוף ← "הוספה למסך הבית". האפליקציה תיפתח כבר מחוברת.</div>
-      <button class="askbar" id="askbar"><span class="ic">💬</span><span><b>שאלו אותי</b> · "הקבלה של הטרמפולינה", "כמה על טיפוח?"</span></button>
       <div class="card hero bal" id="balcard">
         <div class="label" id="blabel">נשאר להוציא החודש</div>
         <div class="big" id="bnet"></div>
@@ -440,7 +442,7 @@ body.chatting .wrap{padding-bottom:170px}
 
     <!-- צ'אט: חיפוש קבלות ושאלות -->
     <section class="view" id="v-chat">
-      <div class="chead"><b>מה לחפש?</b><button id="cclear" style="display:none">שיחה חדשה</button></div>
+      <div class="chead"><div class="crumb" style="margin:0"><button id="cback2">→ חזרה</button><b>מה לחפש?</b></div><button id="cclear" style="display:none">שיחה חדשה</button></div>
       <div id="cmsgs" aria-live="polite"></div>
       <div class="cbar"><form id="cform2"><textarea id="cq" rows="1" maxlength="1000" placeholder="קבלה למצוא או שאלה על ההוצאות" aria-label="שאלה" enterkeyhint="send"></textarea><button id="csend" aria-label="שליחה">↑</button></form></div>
     </section>
@@ -562,6 +564,7 @@ body.chatting .wrap{padding-bottom:170px}
   </div>
   <div class="btns"><button class="b-save" id="m-save">הוספה</button><button class="b-cancel" id="m-x">ביטול</button></div>
 </div></div>
+<button class="cfab" id="chatbtn" style="display:none" aria-label="צ'אט: חיפוש קבלה או שאלה על ההוצאות"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5c6.1 0 10.5 4 10.5 9.6S20.100 22.700 14 22.700c-1.300 0-2.500-.2-3.600-.5L5 24.500l1.200-4.200c-1.700-1.700-2.700-4.200-2.700-7.200C3.500 7.500 7.900 3.500 14 3.500z"/><path d="M9.500 11h9M9.500 15.300h5.500" stroke="#bfa775"/></svg><span>מחפשים קבלה?</span></button>
 <button class="fab" id="scanbtn" style="display:none">📷 סריקת קבלה</button>
 <input type="file" id="scanfile" accept="image/*" capture="environment" multiple style="display:none">
 <button class="fab2 plus" id="galbtn" style="display:none" title="הוספה" aria-label="הוספה">+</button>
@@ -572,8 +575,7 @@ body.chatting .wrap{padding-bottom:170px}
 <nav class="tabs" id="tabs" style="display:none">
   <button class="on" data-v="home"><span>◔</span>סקירה</button>
   <button data-v="list"><span>☰</span>רכישות</button>
-  <button data-v="chat"><span>✦</span>צ'אט</button>
-  <button data-v="search"><span>⌕</span>מוצרים</button>
+  <button data-v="search"><span>⌕</span>חיפוש מוצר</button>
   <button data-v="don"><span>♡</span>תרומות</button>
   <button data-v="fam"><span>⌂</span>משפחה</button>
 </nav>
@@ -639,7 +641,7 @@ function load(json, fromCache) {
   $('updated').textContent = (fromCache ? 'מתעדכן… · ' : 'עודכן ') + new Date(FULL.updated).toLocaleString('he-IL', {day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'});
   return true;
 }
-const screen = id => ['login', 'onboard', 'loading', 'app'].forEach(x => $(x).style.display = x === id ? '' : 'none') || ($('tabs').style.display = $('scanbtn').style.display = $('galbtn').style.display = id === 'app' ? '' : 'none');
+const screen = id => ['login', 'onboard', 'loading', 'app'].forEach(x => $(x).style.display = x === id ? '' : 'none') || ($('tabs').style.display = $('scanbtn').style.display = $('chatbtn').style.display = $('galbtn').style.display = id === 'app' ? '' : 'none');
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 // כניסה מתוך האפליקציה: קישור שהועתק מהמייל (token), כתובת אחרי כניסה (access_token) או קוד ספרות
 async function signInFrom(raw) {
@@ -1095,7 +1097,7 @@ function init() {
   $('next').onclick = () => { if (cur < months.length - 1) { cur++; render(); if (drill) renderDrill(); } };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
   setupSearch(); renderDonations();
-  $('loading').style.display = 'none'; $('app').style.display = ''; $('tabs').style.display = $('scanbtn').style.display = $('galbtn').style.display = '';
+  $('loading').style.display = 'none'; $('app').style.display = ''; $('tabs').style.display = $('scanbtn').style.display = $('chatbtn').style.display = $('galbtn').style.display = '';
   render();
 }
 
@@ -1936,7 +1938,7 @@ async function ask(q) {
     m = { role: 'model', text: data.text, receipts: data.receipts, breakdown: data.breakdown, suggestions: data.suggestions };
   } catch (e) {
     const st = e && e.context && e.context.status;
-    m = { role: 'model', err: 1, retry: st !== 429, text: st === 429 ? 'הגעתם למספר השאלות היומי. אפשר להמשיך מחר, ובינתיים לחפש ב"מוצרים".' : st === 503 ? 'העוזר עמוס כרגע. נסו שוב בעוד רגע.' : 'לא הצלחתי להתחבר. בדקו את האינטרנט ונסו שוב.' };
+    m = { role: 'model', err: 1, retry: st !== 429, text: st === 429 ? 'הגעתם למספר השאלות היומי. אפשר להמשיך מחר, ובינתיים לחפש ב"חיפוש מוצר".' : st === 503 ? 'העוזר עמוס כרגע. נסו שוב בעוד רגע.' : 'לא הצלחתי להתחבר. בדקו את האינטרנט ונסו שוב.' };
   }
   CBUSY = false; $('csend').disabled = false;
   if (CHAT === conv) { CHAT.push(m); saveChat(); }
@@ -1947,7 +1949,10 @@ $('cq').oninput = cqSize;
 $('cq').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($('cq').value); } };
 $('cform2').onsubmit = e => { e.preventDefault(); ask($('cq').value); };
 $('cclear').onclick = () => { CHAT = []; saveChat(); drawChat(); };
-$('askbar').onclick = () => { show('chat'); $('cq').focus(); };
+$('chatbtn').onclick = () => { LSset('hh_chint', '1'); $('chatbtn').classList.remove('hint'); show('chat'); $('cq').focus(); };
+$('cback2').onclick = () => { if ((window.__nav || []).length) goBack(); else show('home'); };
+// פעם אחת: הבועה נפתחת לרגע ומסבירה את עצמה
+if (!LS('hh_chint')) setTimeout(() => { const b = $('chatbtn'); if (b.style.display === 'none') return; LSset('hh_chint', '1'); b.classList.add('hint'); setTimeout(() => b.classList.remove('hint'), 4500); }, 2500);
 
 function EDIT_LINK(p) { return '<a href="#" class="edit" data-id="' + esc(p.id) + '">✏️ עריכה</a>'; }
 // כמה הזמנות מאותו עסק באותו יום (למשל AliExpress) – שורה אחת עם פירוט לפי הזמנה
