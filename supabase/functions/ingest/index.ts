@@ -19,6 +19,10 @@ const OTP = /(קוד|code|סיסמ)[^0-9]{0,25}\d{4,8}/i;
 // כתובת שהטלפון צריך להביא במקום הקישור שבהודעה (אתרים שהדף שלהם נטען ב-JS ויש להם API)
 const phoneUrl = (u: string) => u.replace('://digi.rami-levy.co.il/', '://digi-api.rami-levy.co.il/api/client/documents/');
 
+// המסמך הרשמי (PDF) של אותה קבלה – נשמר בארכיון לצד הנתונים, לאחריות ולהחזרות
+const originalUrl = (u: string) => { const m = u.match(/^https:\/\/digi-api\.rami-levy\.co\.il\/api\/client\/documents\/([\w-]+)$/); return m ? `https://digi.rami-levy.co.il/api/receipts/${m[1]}/pdf` : ''; };
+const isOriginal = (u: string) => /^https:\/\/digi\.rami-levy\.co\.il\/api\/receipts\/[\w-]+\/pdf$/.test(u);
+
 function docLinks(html: string, base: string) {
   const out: string[] = [];
   const abs = (h: string) => { try { return new URL(h.replace(/&amp;/g, '&').trim(), base).toString(); } catch { return ''; } };
@@ -66,6 +70,17 @@ Deno.serve(async (req) => {
   // בדיקת חיבור מהאפליקציה ("בדיקת חיבור") – לא נכנסת לתור
   if (text.trim() === 'OBILI-PING') return json({ ok: true, pong: true });
 
+  // סבב אחרון: הטלפון הביא את ה-PDF הרשמי של קבלה שכבר נכנסה לתור – מצמידים אותו אליה. לא נמצאה / לא PDF – מתעלמים, הקבלה כבר נקלטה.
+  if (kind === 'sms' && isOriginal(String(body.url || ''))) {
+    const b = String(body.b64 || '').replace(/\s/g, '');
+    if (isPdf(b) && b.length < 8_000_000) {
+      const fp0 = await sha(src.household_id + '|sms|' + text + '|' + (body.id || ''));
+      await sql`update hh.inbox set payload = payload || ${sql.json({ original: b })}, archived_at = null, archive_tries = 0
+        where household_id = ${src.household_id} and payload->>'_fp' = ${fp0} and not payload ? 'original'`;
+    }
+    return json({ ok: true });
+  }
+
   if (kind === 'sms') {
     if (!text.trim() && !body.b64) return json({ ok: true, skipped: 'empty' });
     if (OTP.test(text) && text.length < 200) return json({ ok: true, skipped: 'otp' });
@@ -108,5 +123,7 @@ Deno.serve(async (req) => {
     values (${src.household_id}, ${src.id}, ${kind}, ${sql.json({ ...body, kind, _fp: fp })}) returning id`;
   // לא מחזירים 'queued': הקיצור באייפון מציג התראה כשהמפתח הזה קיים, וכל הודעה (גם לא קבלה) נכנסת לתור.
   // התראה על קבלה אמיתית נשלחת מהאפליקציה (Push) אחרי שה-AI אישר אותה.
+  const orig = kind === 'sms' && body.b64 && Number(body.round || 0) < 3 ? originalUrl(String(body.url || '')) : '';
+  if (orig) return json({ ok: true, id: row.id, need: orig, round: Number(body.round || 0) + 1 });
   return json({ ok: true, id: row.id });
 });
