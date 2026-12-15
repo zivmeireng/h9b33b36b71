@@ -5,9 +5,10 @@
 ## איפה מה
 - **אפליקציה (PWA):** `app/index.html` – קובץ אחד (HTML+CSS+JS). מתפרסם לבד ל-`https://obili.pages.dev` (Cloudflare Pages) אחרי `git push` ל-`main`. רק התיקייה `app/` מוגשת.
 - **שרת:** Supabase `dsolzfolmpfkthgmtjph` (שם בלוח: spr-predict), ארגון `obilimng@gmail.com's Org`. schema `hh`. RPC ציבוריים `public.hh_*`.
-- **פונקציות Edge:** המקור ב-`supabase/functions/<name>/index.ts` – זה המקור האמת. לפרוס עם Supabase MCP `deploy_edge_function` (verify_jwt=false לכולן חוץ מ-`scan`). אחרי פריסה – לעשות commit.
+- **פונקציות Edge:** המקור ב-`supabase/functions/<name>/index.ts` – זה המקור האמת. לפרוס עם Supabase MCP `deploy_edge_function` (verify_jwt=false לכולן חוץ מ-`scan`). `process` ו-`notify` נפרסות מקומיט: קודם `git push`, ואז פורסים `index.ts` של שורה אחת: `import 'https://raw.githubusercontent.com/zivmeireng/h9b33b36b71/<commit-sha>/supabase/functions/<name>/index.ts';` (זהה למאגר, בלי להקליד את כל הקובץ). שאר הפונקציות – אחרי פריסה לעשות commit.
   - `ingest` קליטה מהקיצור/מייל → `hh.inbox`. לא להחזיר את המפתח `queued` (הקיצור מציג עליו התראה).
   - `process` (cron כל דקה) – Gemini מפענח → `hh.purchases`/`hh.items`; גם תלושים/בנק → `hh.transactions`.
+    - `follow.ts`: קישור שמחזיר דף ביניים עם הפניית JS (`ezcount`) – ממשיך ל-PDF. קבלה שמגיעה אחרי אישור תשלום משלימה סעיף 46/דיווח (`mergeDonation`). קבלה בלי סכום → `notify` action `missing`.
   - `gmail` (cron כל 5 דק'), `scan` (צילום מהאפליקציה), `notify` (Web Push: שוברים, שקט SMS, קבלה חדשה), `trip-ai` (שיוך לחופשה), `voucher-parse`.
   - `expenses`, `handoff`, `linktest`, `modeltest` – ישנות/ניסוי, לא בשימוש.
 - **טריגרים על `hh.purchases`:** `purchase_trip`, `purchase_trip_ai`, `purchase_forgot_voucher`, `purchase_new_push`.
