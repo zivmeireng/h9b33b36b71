@@ -462,7 +462,14 @@ body.chatting .wrap{padding-bottom:170px}
       <div class="card" id="notifcard"><h2>🔔 התראות</h2>
         <label class="tgl"><input type="checkbox" id="prefrec"> <span>התראה כשנרשמת קבלה חדשה מ-SMS או מהמייל</span></label>
         <div class="hint">רק כשה-AI אישר שזו באמת קבלה, ורק לטלפון של מי שהקבלה שלו. סריקה מהאפליקציה לא שולחת התראה.</div>
-        <div class="hint"><b>הבאנר "מריץ אוטומציה" באייפון</b> מגיע מ-iOS, לא מ-OBILI. מכבים אותו פעם אחת: קיצורים ← אוטומציה ← "אוטומציית קבלות בסמס" ← לבחור "הפעלה מיידית" ולכבות את "הודעה בעת הפעלה".</div></div>
+        <div id="iosnotif" style="display:none">
+          <div class="sub" style="margin-top:12px"><b>התראות של "קיצורים" על כל SMS?</b> הן מגיעות מהאייפון, ומכבים אותן פעם אחת:</div>
+          <ol class="steps">
+            <li><b>"נדרשות הרשאות פרטיות"</b> (ההודעה גם לא נקלטת): כשהטלפון פתוח לוחצים על הכפתור, ובכל בקשה בוחרים <b>"אפשר תמיד"</b>.
+              <div class="phbtns"><button class="sec" id="phperm">אישור ההרשאות</button></div></li>
+            <li><b>"התקבלה הודעה עם…"</b>: קיצורים ← לחיצה ארוכה על "אוטומציית קבלות בסמס" ← עריכה ← החץ <b>‹</b> שבעיגול ליד "כשמתקבלת הודעה" ← מכבים את מתג ההתראה (<bdi>Notify</bdi>). את מתג האוטומציה משאירים דולק.
+              <div class="hint">ב-iOS 26 ומטה: קיצורים ← אוטומציה ← האוטומציה ← "הפעלה מיידית" ← לכבות "הודעה בעת הפעלה".</div></li>
+          </ol></div></div>
       <div class="card" id="mailcard"><h2>קבלות מהמייל</h2>
         <div class="sub">מחברים את ה-Gmail פעם אחת, והקבלות, החשבוניות והתרומות של השנה האחרונה נכנסות לבד. קריאה בלבד: לא שולחים, לא מוחקים ולא משנים נקרא/לא נקרא.</div>
         <div id="fmail"></div>
@@ -482,7 +489,7 @@ body.chatting .wrap{padding-bottom:170px}
               <ol class="steps sub2"><li>לוחצים <b>"הוספת אוטומציית הסמסים"</b> ← "הוספת קיצור"</li><li>חוזרים לכאן ולוחצים <b>"הפעלה ראשונה"</b> (או בקיצורים: <b>▶</b> על "אוטומציית קבלות בסמס")</li><li>בכל בקשת הרשאה בוחרים <b>"אפשר תמיד"</b></li></ol>
               <div class="phbtns"><a class="btnlink" id="phautoadd" href="https://www.icloud.com/shortcuts/a1bf73a54d5e435da55fdde66c656fd0" target="_blank" rel="noopener">הוספת אוטומציית הסמסים</a></div>
               <div class="phbtns"><button class="sec" id="phauto">הפעלה ראשונה</button><button id="phautook">סיימתי ✓</button></div>
-              <div class="hint">בלי התראות מעצבנות: באותו מסך של האוטומציה בוחרים <b>"הפעלה מיידית"</b> ומכבים את <b>"הודעה בעת הפעלה"</b>.</div>
+              <div class="hint">בלי התראה על כל SMS: בקיצורים, לחיצה ארוכה על האוטומציה ← עריכה ← החץ <b>‹</b> שבעיגול ליד "כשמתקבלת הודעה" ← מכבים את מתג ההתראה (<bdi>Notify</bdi>). ב-iOS 26 ומטה: "הפעלה מיידית" ולכבות "הודעה בעת הפעלה".</div>
               <div class="hint">היתה לכם אוטומציה ישנה ל-SMS? מוחקים אותה (קיצורים ← אוטומציה ← החלקה שמאלה), כדי שכל הודעה לא תישלח פעמיים.</div></li>
           </ol>
           <button class="wizreset" id="phreset">משהו לא עובד? התחלה מחדש</button>
@@ -991,7 +998,8 @@ $('fconnect').onclick = async () => {
   location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('OBILI') + '&input=text&text=' + encodeURIComponent('OBILI-KEY:' + key);
 };
 // מריץ את אוטומציית הסמסים פעם אחת – אייפון מבקש את כל ההרשאות (גם של OBILI) ו"אפשר תמיד" שומר אותן
-$('phauto').onclick = () => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('אוטומציית קבלות בסמס'); };
+$('phauto').onclick = $('phperm').onclick = () => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('אוטומציית קבלות בסמס'); };
+if (IOS) $('iosnotif').style.display = '';
 $('fconnect2').onclick = async () => {
   const data = await newSourceKey(); if (!data) return;
   $('ftoken').innerHTML = '<div class="sub" style="margin-top:10px">מפתח החיבור של הטלפון הזה (מוצג פעם אחת):</div><div class="tok">' + esc(data) + '</div>' +
