@@ -1,6 +1,7 @@
 // מנוע עיבוד: קורא מהתור (hh.inbox), מחלץ קבלה עם Gemini, ושומר אצל משק הבית של ההודעה בלבד.
 // מופעל כל דקה על ידי pg_cron, עם סוד פנימי (hh.config.worker_secret).
 import postgres from 'npm:postgres@3.4.4';
+import { follow } from './follow.ts';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 2 });
 const GEMINI_KEY = Deno.env.get('GEMINI_API_KEY') || '';
@@ -269,7 +270,10 @@ async function material(p: any) {
   if (p.b64) {
     const bytes = Uint8Array.from(atob(String(p.b64).replace(/\s/g, '')), c => c.charCodeAt(0));
     if (bytes[0] === 37 && bytes[1] === 80 && bytes[2] === 68 && bytes[3] === 70) pdfs.push(String(p.b64).replace(/\s/g, ''));
-    else page = new TextDecoder().decode(bytes);
+    else {
+      const doc = await follow(new TextDecoder().decode(bytes), String(p.url || ''));   // דף ביניים שמפנה ב-JS למסמך
+      if (doc.pdf) pdfs.push(doc.pdf); else page = doc.page || '';
+    }
   }
   const images = (p.images || []).filter((i: any) => i && i.data);
   const head = p.doc === 'statement' ? 'Credit card monthly statement uploaded by the user (PDF / photo / spreadsheet CSV). Return type "statement": merchant = card company or bank, and EVERY charge line in items (name = business, total_price = charged amount in ILS, line_date).\n\n' : p.kind === 'scan' ? 'Photo of a paper receipt taken by the user (one or more pages). Treat it as a completed purchase unless it clearly is not.\n\n' : p.kind === 'email' ? `From: ${p.from}\nSubject: ${p.subject}\nDate: ${p.date}\n\n` : '';
@@ -295,6 +299,28 @@ async function addVouchers(row: any, d: any, purchaseId: string | null, day: str
   return n;
 }
 
+// קבלה ודאית (תרומה / מסמך מסוג קבלה) שלא נמצא בה סכום לא נעלמת בשקט – התראה לבעל הקבלה. notify מסנן כפולות ומי שכיבה התראות.
+async function alertMissing(row: any, d: any) {
+  if (row.kind === 'scan' || !d?.merchant || !(d.type === 'donation' || d.donation || d.doc_kind === 'receipt')) return;
+  try {
+    const [cfg] = await sql`select value from hh.config where key = 'worker_secret'`;
+    await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/notify', { method: 'POST', signal: AbortSignal.timeout(10000),
+      headers: { 'Content-Type': 'application/json', 'x-worker-secret': cfg?.value || '' },
+      body: JSON.stringify({ action: 'missing', inbox: Number(row.id), merchant: String(d.merchant).slice(0, 80) }) });
+  } catch (e) { console.log('missing alert', String(e)); }
+}
+
+// הקבלה הגיעה אחרי אישור התשלום: הרכישה כבר רשומה, אבל פרטי סעיף 46 והדיווח מופיעים רק בקבלה – משלימים אותם. רק מ"לא" ל"כן", אף פעם לא להפך.
+async function mergeDonation(row: any, d: any, dupId: string) {
+  if (d.type !== 'donation' || !(d.donation?.section46 || d.donation?.reported_to_tax_authority)) return;
+  await sql`update hh.donations set section46 = case when ${!!d.donation?.section46} then 'כן' else section46 end,
+      reported = case when ${!!d.donation?.reported_to_tax_authority} then 'כן' else reported end
+    where id = (select n.id from hh.donations n join hh.purchases p on p.id = ${dupId} and p.household_id = n.household_id
+      where n.household_id = ${row.household_id} and n.total = p.total and abs(n.date - p.date) <= 3
+        and lower(n.org) in (lower(coalesce(p.merchant, '')), lower(${d.donation?.organization || d.merchant || ''}))
+      order by abs(n.date - p.date), n.created_at desc limit 1)`;
+}
+
 async function handle(row: any) {
   const p = row.payload || {};
   if (!String(p.text || p.subject || '').trim() && !p.b64 && !(p.pdfs || []).length && !(p.images || []).length) return { status: 'skipped', result: { why: 'empty' } };
@@ -316,7 +342,7 @@ async function handle(row: any) {
     return { status: added ? 'done' : 'skipped', result: { ...d, vouchers_added: added } };
   }
   if (!d || d.type === 'not_receipt') return { status: 'skipped', result: d };
-  if (d.type === 'unclear' || (!num(d.total) && d.type !== 'statement')) return hold(d);
+  if (d.type === 'unclear' || (!num(d.total) && d.type !== 'statement')) { await alertMissing(row, d); return hold(d); }
 
   const day = /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date : new Date(row.received_at).toISOString().slice(0, 10);
   const [src] = await sql`select member_id from hh.sources where id = ${row.source_id}`;
@@ -341,8 +367,7 @@ async function handle(row: any) {
   let total = Math.abs(num(d.total));
   if (d.type === 'refund') total = -total;
   // כפילות ודאית: מספר מסמך משותף + אותו סכום (בתוך אותו משק בית בלבד)
-  // לא מעתיקים מספרים מרשומה כפולה לרשומה הקיימת – אחרת רשומה אחת "בולעת" מספרים ומתחילה להתאים לכל עסקה של אותו עסק
-  const mergeIds = async (_id: string) => {};
+  // לא מעתיקים מספרים מרשומה כפולה לרשומה הקיימת – אחרת רשומה אחת "בולעת" מספרים ומתחילה להתאים לכל עסקה של אותו עסק. רק פרטי תרומה מושלמים (mergeDonation)
   if (ids.length) {
     // אותו מספר מסמך, או מספר שמכיל את השני (980037640 / 9800376401 – אישור הזמנה וחשבונית של אותה הזמנה), בטווח של חודש.
     // מספר שמופיע כבר בשתי רכישות שונות או יותר הוא קבוע של העסק (מסוף, סניף), לא מספר מסמך – לא מתאימים לפיו.
@@ -355,7 +380,7 @@ async function handle(row: any) {
       -- אותו סוג מסמך עם מספר שונה (שני כרטיסי טיסה באותה הזמנה) = שתי רכישות, גם כשקוד ההזמנה משותף
       and not (${kind}::text is not null and p.doc_kind = ${kind} and p.doc_no is not null and ${docNo}::text is not null and p.doc_no <> ${docNo})
       limit 1`;
-    if (dup) { await mergeIds(dup.id); return { status: 'done', result: { duplicate: dup.id, ids } }; }
+    if (dup) { await mergeDonation(row, d, dup.id); return { status: 'done', result: { duplicate: dup.id, ids } }; }
   }
   // אותו עסק ואותו סכום בטווח 3 ימים, כשלאחת הרשומות אין פירוט פריטים (למשל חשבון שנרשם פעמיים ממקורות שונים)
   {
@@ -366,14 +391,14 @@ async function handle(row: any) {
       and (${noItems} or not exists (select 1 from hh.items i where i.purchase_id = p.id))
       and (cardinality(p.doc_ids) = 0 or ${ids.length} = 0)   -- שתי רשומות עם מספרי הזמנה שונים = רכישות נפרדות (תשלום חוזר, שתי הרשמות לחוג)
       limit 1`;
-    if (dup3) { await mergeIds(dup3.id); return { status: 'done', result: { duplicate: dup3.id, by: 'merchant+total+date, no items', ids } }; }
+    if (dup3) { await mergeDonation(row, d, dup3.id); return { status: 'done', result: { duplicate: dup3.id, by: 'merchant+total+date, no items', ids } }; }
   }
   // רשומה ישנה (מהגיליון הקודם, בלי מספרי מסמך) של אותה עסקה: אותו עסק, אותו סכום, באותו יום או יום אחרי
   {
     const [dupL] = await sql`select p.id from hh.purchases p where p.household_id = ${row.household_id} and p.legacy_id is not null
       and cardinality(p.doc_ids) = 0 and abs(p.total) = ${Math.abs(total)} and abs(p.date - ${day}::date) <= 1
       and lower(coalesce(p.merchant,'')) = lower(${d.merchant || ''}) limit 1`;
-    if (dupL) return { status: 'done', result: { duplicate: dupL.id, by: 'legacy same day', ids } };
+    if (dupL) { await mergeDonation(row, d, dupL.id); return { status: 'done', result: { duplicate: dupL.id, by: 'legacy same day', ids } }; }
   }
   const rate = await fxRate(cur, day);
   const ratio = rate ?? 1;

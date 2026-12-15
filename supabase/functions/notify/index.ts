@@ -2,6 +2,7 @@
 //   {action:'daily'}              (pg_cron פעם ביום) → שוברים שפג תוקפם בעוד חודש / שבועיים
 //   {action:'forgot', purchase}   (process, אחרי רכישה חדשה) → "יש לכם שובר בחנות הזאת ולא השתמשתם בו"
 //   {action:'receipt', purchase}  (trigger אחרי רכישה חדשה מסמס/מייל) → "🧾 קבלה חדשה" – רק לבן המשפחה שהקבלה שלו, ורק אם לא כיבה בהגדרות
+//   {action:'missing', inbox, merchant} (process) → הגיעה קבלה שלא נמצא בה סכום – רק לבעל הקבלה, לפי אותה הגדרה
 //   {action:'test', household}    → התראת בדיקה
 // כולן מוגנות בסוד הפנימי (x-worker-secret). המפתחות (VAPID) שמורים ב-hh.config.
 import postgres from 'npm:postgres@3.4.4';
@@ -102,6 +103,18 @@ async function receipt(purchaseId: string) {
   return { sent };
 }
 
+// קבלה שזוהתה אבל לא נרשמה. אם כבר יש רכישה מאותו עסק באותם ימים – הסכום ידוע, ולא מטרידים.
+async function missing(inboxId: number, merchant: string) {
+  const [i] = await sql`select i.id, i.household_id, s.member_id, coalesce(m.push_receipts, true) on_,
+      exists (select 1 from hh.purchases p where p.household_id = i.household_id and lower(p.merchant) = lower(${merchant}) and abs(p.date - i.received_at::date) <= 3) known
+    from hh.inbox i join hh.sources s on s.id = i.source_id left join hh.members m on m.id = s.member_id
+    where i.id = ${inboxId} and i.received_at > now() - interval '7 days'`;
+  if (!i || !i.on_ || !i.member_id || i.known) return { skip: true };
+  if (!(await once(i.household_id, 'inbox-' + i.id, 'missing'))) return { skip: true };
+  const sent = await push(i.household_id, { title: '🧾 קבלה בלי סכום: ' + merchant, body: 'הגיעה קבלה אבל לא הצלחנו לקרוא ממנה את הסכום, ולכן היא לא נרשמה. אפשר לצלם אותה באפליקציה.', url: '/', tag: 'missing-' + i.id }, i.member_id);
+  return { sent };
+}
+
 Deno.serve(async (req) => {
   const [cfg] = await sql`select value from hh.config where key = 'worker_secret'`;
   if (req.headers.get('x-worker-secret') !== cfg?.value) return json({ error: 'unauthorized' }, 401);
@@ -109,6 +122,7 @@ Deno.serve(async (req) => {
   try {
     if (body.action === 'daily') return json({ daily: await daily() });
     if (body.action === 'receipt') return json(await receipt(String(body.purchase)));
+    if (body.action === 'missing') return json(await missing(Number(body.inbox), String(body.merchant || '')));
     if (body.action === 'forgot') return json(await forgot(String(body.purchase)));
     if (body.action === 'test') return json({ sent: await push(String(body.household), { title: 'OBILI', body: body.text || 'ההתראות עובדות ✓', url: '/' }) });
   } catch (e) { return json({ error: String(e) }, 500); }
